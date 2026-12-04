@@ -744,3 +744,9 @@ main section[id]:not(#home) { position: relative; z-index: 10; }
   .hx-menu,.hx-menu li,.hx-backdrop,.hx-burger span,.hx-sw i{transition:none}
   .hx-menu-scan,.hx-menu-status-t i{animation:none}
 }
+
+/* Video latar di lapisan GPU sendiri agar tidak digambar ulang saat scroll */
+#bg-video {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}

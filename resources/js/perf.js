@@ -3,7 +3,7 @@
  * Aktif otomatis di layar sentuh, layar sempit, atau perangkat dengan RAM/CPU kecil.
  * Uji di desktop: tambahkan ?lite=1 di URL. Paksa mati: ?lite=0
  */
-const VIDEO_MODE = 'scroll';   // 'scroll' = video berhenti saat scroll | 'off' = video dijeda terus | 'normal' = tidak disentuh
+const VIDEO_MODE = 'normal';   // 'scroll' = video berhenti saat scroll | 'off' = video dijeda terus | 'normal' = tidak disentuh
 const SKIP_INTRO_MS = 1600;    // di HP intro dilewati otomatis setelah sekian ms (0 = jangan lewati)
 
 const q = new URLSearchParams(location.search).get('lite');
@@ -30,9 +30,10 @@ if (lite) {
     `;
     document.head.appendChild(st);
 
-    /* 2) Video Matrix: berhenti saat scroll, lanjut setelah diam (kecepatan video tidak diubah) */
+    /* 2) Video Matrix */
     const video = document.getElementById('bg-video');
     if (video && VIDEO_MODE === 'scroll') {
+        /* Berhenti saat scroll, lanjut setelah diam */
         let t = 0, stopped = false;
         window.addEventListener('scroll', () => {
             if (!video.paused) { video.pause(); stopped = true; }
@@ -43,6 +44,13 @@ if (lite) {
         const stop = () => video.pause();
         video.addEventListener('play', stop);
         stop();
+    } else if (video && VIDEO_MODE === 'normal') {
+        /* Video terus berjalan saat scroll; pastikan tetap diputar kalau browser menjedanya sendiri */
+        video.muted = true;
+        video.setAttribute('playsinline', '');
+        const keep = () => { if (video.paused && !document.hidden) video.play().catch(() => {}); };
+        video.addEventListener('pause', () => setTimeout(keep, 80));
+        document.addEventListener('visibilitychange', keep);
     }
 
     /* 3) Intro sinematik: dilewati cepat di HP */
