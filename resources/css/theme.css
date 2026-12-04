@@ -1,0 +1,661 @@
+
+/* ==========================================================
+   ALFARID FEFRIAN
+   CRIMSON MATRIX — PREMIUM THEME SYSTEM
+   File: resources/css/theme.css
+========================================================== */
+
+/* ==========================================================
+   01. ROOT VARIABLES
+========================================================== */
+
+:root {
+    color-scheme: dark;
+
+    --theme-primary: #C11235;
+    --theme-secondary: #700B20;
+    --theme-glow: rgba(193, 18, 53, .35);
+    --theme-soft: rgba(193, 18, 53, .12);
+    --theme-border: rgba(193, 18, 53, .35);
+
+    --theme-text: #F5F5F5;
+    --theme-muted: #A1A1AA;
+
+    --theme-bg: #090909;
+    --theme-panel: rgba(15, 15, 18, .94);
+
+    --theme-hover: rgba(193, 18, 53, .08);
+    --theme-vfilter: hue-rotate(225deg) saturate(1.1) brightness(.78);
+}
+
+/* ==========================================================
+   02. CRIMSON RED
+========================================================== */
+
+:root[data-theme="red"] {
+    color-scheme: dark;
+
+    --theme-primary: #C11235;
+    --theme-secondary: #700B20;
+    --theme-glow: rgba(193, 18, 53, .35);
+    --theme-soft: rgba(193, 18, 53, .12);
+    --theme-border: rgba(193, 18, 53, .35);
+
+    --theme-text: #F5F5F5;
+    --theme-muted: #A1A1AA;
+
+    --theme-bg: #090909;
+    --theme-panel: rgba(15, 15, 18, .94);
+
+    --theme-hover: rgba(193, 18, 53, .08);
+    --theme-vfilter: hue-rotate(225deg) saturate(1.1) brightness(.78);
+}
+
+/* ==========================================================
+   03. MATRIX GREEN
+========================================================== */
+
+:root[data-theme="green"] {
+    color-scheme: dark;
+
+    --theme-primary: #00D982;
+    --theme-secondary: #008F55;
+    --theme-glow: rgba(0, 217, 130, .28);
+    --theme-soft: rgba(0, 217, 130, .10);
+    --theme-border: rgba(0, 217, 130, .28);
+
+    --theme-text: #F5FFF9;
+    --theme-muted: #9BB8A8;
+
+    --theme-bg: #050D08;
+    --theme-panel: rgba(5, 20, 12, .96);
+
+    --theme-hover: rgba(0, 217, 130, .08);
+    --theme-vfilter: none;
+}
+
+/* ==========================================================
+   04. GLOBAL THEME
+========================================================== */
+
+html {
+    background: var(--theme-bg);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--theme-bg);
+    color: var(--theme-text);
+    transition:
+        background-color .35s ease,
+        color .35s ease;
+}
+
+/* ==========================================================
+   05. THEME UTILITY CLASSES
+========================================================== */
+
+.text-theme {
+    color: var(--theme-primary);
+}
+
+.bg-theme {
+    background-color: var(--theme-primary);
+}
+
+.border-theme {
+    border-color: var(--theme-border);
+}
+
+.theme-glow {
+    box-shadow: 0 0 25px var(--theme-glow);
+}
+
+.theme-panel {
+    background: var(--theme-panel);
+}
+
+.theme-muted {
+    color: var(--theme-muted);
+}
+
+/* ==========================================================
+   06. NAVIGATION
+========================================================== */
+
+.hx-nav {
+    border-color: var(--theme-border);
+    transition:
+        background-color .35s ease,
+        border-color .35s ease;
+}
+
+.hx-brand-mark,
+.hx-brand-name {
+    color: var(--theme-primary);
+    transition: color .3s ease;
+}
+
+.hx-links a:hover,
+.hx-links a.active,
+.nav-link:hover,
+.nav-link.active {
+    color: var(--theme-primary);
+}
+
+/* ==========================================================
+   07. BUTTONS
+========================================================== */
+
+.btn,
+.hx-btn {
+    border-color: var(--theme-primary);
+    transition:
+        color .3s ease,
+        background .3s ease,
+        border-color .3s ease,
+        box-shadow .3s ease;
+}
+
+.btn:hover,
+.hx-btn:hover {
+    color: var(--theme-primary);
+    box-shadow: 0 0 20px var(--theme-glow);
+}
+
+/* ==========================================================
+   08. HUD PROGRESS
+========================================================== */
+
+#hx-prog {
+    background: var(--theme-primary);
+    box-shadow: 0 0 12px var(--theme-glow);
+}
+
+/* ==========================================================
+   09. SIDE MENU
+========================================================== */
+
+.hx-menu {
+    border-color: var(--theme-border);
+    background: var(--theme-panel);
+    transition:
+        background-color .35s ease,
+        border-color .35s ease;
+}
+
+.hx-menu a:hover {
+    color: var(--theme-primary);
+}
+
+/* ==========================================================
+   10. BACKGROUND VIDEO
+========================================================== */
+
+.background-video {
+    filter: var(--theme-vfilter);
+    transition: filter .4s ease;
+}
+
+/* ==========================================================
+   11. PREMIUM THEME SWITCHER
+========================================================== */
+
+.hx-theme {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    z-index: 1000;
+
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* MAIN BUTTON */
+
+.hx-theme-btn {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+
+    min-width: 165px;
+    min-height: 43px;
+    padding: 7px 12px;
+
+    color: #F4F4F5;
+    background: rgba(15, 15, 18, .88);
+
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    transition:
+        background .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease,
+        transform .25s ease;
+}
+
+.hx-theme-btn:hover {
+    background: rgba(35,35,40,.95);
+    border-color: var(--theme-primary);
+
+    box-shadow:
+        0 0 0 1px var(--theme-soft),
+        0 0 18px var(--theme-glow);
+}
+
+.hx-theme-btn:focus-visible {
+    outline: 2px solid var(--theme-primary);
+    outline-offset: 4px;
+}
+
+/* COLOR INDICATOR */
+
+.hx-theme-indicator {
+    position: relative;
+
+    width: 9px;
+    height: 9px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+    background: var(--theme-primary);
+
+    box-shadow: 0 0 11px var(--theme-glow);
+
+    transition:
+        background .3s ease,
+        box-shadow .3s ease;
+}
+
+.hx-theme-indicator::after {
+    content: '';
+
+    position: absolute;
+    inset: -4px;
+
+    border: 1px solid var(--theme-border);
+    border-radius: 50%;
+
+    opacity: .7;
+}
+
+/* BUTTON LABEL */
+
+.hx-theme-btn-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+
+.hx-theme-btn-text small {
+    color: #85858E;
+
+    font-size: 8px;
+    font-weight: 500;
+    letter-spacing: 1.8px;
+}
+
+.hx-theme-btn-text strong {
+    color: #F4F4F5;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .7px;
+}
+
+/* ARROW */
+
+.hx-theme-arrow {
+    margin-left: auto;
+
+    color: #92929B;
+    font-size: 15px;
+
+    transition:
+        color .25s ease,
+        transform .25s ease;
+}
+
+.hx-theme.is-open .hx-theme-arrow {
+    color: var(--theme-primary);
+    transform: rotate(180deg);
+}
+
+/* ==========================================================
+   12. DROPDOWN PANEL
+========================================================== */
+
+.hx-theme-panel {
+    position: absolute;
+    top: calc(100% + 11px);
+    right: 0;
+
+    width: 270px;
+    padding: 14px;
+
+    color: #F4F4F5;
+
+    background: rgba(15, 15, 19, .97);
+
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 9px;
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    box-shadow:
+        0 18px 50px rgba(0,0,0,.4),
+        0 0 25px var(--theme-soft);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: translateY(-8px) scale(.98);
+    transform-origin: top right;
+
+    transition:
+        opacity .22s ease,
+        visibility .22s ease,
+        transform .22s ease;
+}
+
+.hx-theme.is-open .hx-theme-panel {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+}
+
+/* ==========================================================
+   13. DROPDOWN HEADER
+========================================================== */
+
+.hx-theme-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding-bottom: 13px;
+    margin-bottom: 10px;
+
+    border-bottom: 1px solid rgba(255,255,255,.09);
+}
+
+.hx-theme-panel-head > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.hx-theme-panel-head small {
+    color: #777781;
+
+    font-size: 8px;
+    letter-spacing: 1.5px;
+}
+
+.hx-theme-panel-head strong {
+    color: #F4F4F5;
+
+    font-size: 11px;
+    letter-spacing: .5px;
+}
+
+.hx-theme-live {
+    padding: 4px 7px;
+
+    color: #4ADE80;
+    background: rgba(74,222,128,.08);
+
+    border: 1px solid rgba(74,222,128,.2);
+    border-radius: 4px;
+
+    font-size: 8px;
+    letter-spacing: 1px;
+}
+
+/* ==========================================================
+   14. THEME OPTIONS
+========================================================== */
+
+.hx-theme-option {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    width: 100%;
+    padding: 11px 9px;
+    margin-top: 7px;
+
+    text-align: left;
+    color: #F4F4F5;
+
+    background: rgba(255,255,255,.025);
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        transform .2s ease;
+}
+
+.hx-theme-option:hover {
+    background: rgba(255,255,255,.07);
+    transform: translateX(2px);
+}
+
+.hx-theme-option:focus-visible {
+    outline: 2px solid var(--theme-primary);
+    outline-offset: 3px;
+}
+
+.hx-theme-option[aria-pressed="true"] {
+    background: var(--theme-soft);
+    border-color: var(--theme-primary);
+}
+
+/* REMOVE GENERIC BUTTON CONFLICT */
+
+.hx-theme-option[data-theme-set] {
+    color: #F4F4F5;
+    box-shadow: none;
+}
+
+.hx-theme-option[data-theme-set]:hover {
+    color: #FFFFFF;
+    border-color: var(--theme-border);
+}
+
+.hx-theme-option[data-theme-set][aria-pressed="true"] {
+    color: #FFFFFF;
+    border-color: var(--theme-primary);
+    box-shadow: 0 0 14px var(--theme-soft);
+}
+
+/* SWATCH */
+
+.hx-theme-swatch {
+    width: 25px;
+    height: 25px;
+
+    flex-shrink: 0;
+
+    border-radius: 6px;
+}
+
+.hx-swatch-red {
+    background: linear-gradient(135deg,#F04462,#700B20);
+    box-shadow: 0 0 12px rgba(193,18,53,.18);
+}
+
+.hx-swatch-green {
+    background: linear-gradient(135deg,#4ADE80,#064E3B);
+    box-shadow: 0 0 12px rgba(0,217,130,.18);
+}
+
+/* OPTION TEXT */
+
+.hx-theme-option-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hx-theme-option-info strong {
+    color: #F4F4F5;
+
+    font-size: 10px;
+    letter-spacing: .5px;
+}
+
+.hx-theme-option-info small {
+    color: #85858E;
+    font-size: 9px;
+}
+
+/* CHECKMARK */
+
+.hx-theme-check {
+    margin-left: auto;
+
+    color: var(--theme-primary);
+
+    opacity: 0;
+    font-size: 14px;
+
+    transform: scale(.7);
+
+    transition:
+        opacity .2s ease,
+        transform .2s ease;
+}
+
+.hx-theme-option[aria-pressed="true"] .hx-theme-check {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* ==========================================================
+   15. DROPDOWN FOOTER
+========================================================== */
+
+.hx-theme-panel-footer {
+    display: flex;
+    justify-content: space-between;
+
+    margin-top: 12px;
+    padding-top: 11px;
+
+    border-top: 1px solid rgba(255,255,255,.08);
+
+    color: #777781;
+
+    font-size: 8px;
+    letter-spacing: 1px;
+}
+
+.hx-theme-panel-footer span:last-child {
+    color: #4ADE80;
+}
+
+/* ==========================================================
+   16. THEME STATUS
+========================================================== */
+
+.hx-theme-status {
+    color: var(--theme-primary);
+    transition: color .3s ease;
+}
+
+/* ==========================================================
+   17. THEME TRANSITIONS
+========================================================== */
+
+html.theme-transitioning,
+html.theme-transitioning body {
+    transition:
+        background-color .35s ease,
+        color .35s ease;
+}
+
+html.theme-transitioning .hx-nav,
+html.theme-transitioning .hx-menu,
+html.theme-transitioning .hx-theme-btn,
+html.theme-transitioning .hx-theme-option,
+html.theme-transitioning .btn,
+html.theme-transitioning .hx-btn,
+html.theme-transitioning .hx-brand-mark,
+html.theme-transitioning .hx-brand-name,
+html.theme-transitioning .background-video {
+    transition:
+        background-color .35s ease,
+        color .35s ease,
+        border-color .35s ease,
+        box-shadow .35s ease,
+        filter .35s ease;
+}
+
+/* ==========================================================
+   18. MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 640px) {
+    .hx-theme-btn {
+        min-width: 43px;
+        width: 43px;
+        min-height: 42px;
+        padding: 0;
+        gap: 0;
+    }
+
+    .hx-theme-btn-text {
+        display: none;
+    }
+
+    .hx-theme-arrow {
+        display: none;
+    }
+
+    .hx-theme-indicator {
+        width: 11px;
+        height: 11px;
+    }
+
+    .hx-theme-panel {
+        top: calc(100% + 10px);
+        right: 0;
+
+        width: min(270px, calc(100vw - 25px));
+    }
+}
+
+/* ==========================================================
+   19. REDUCED MOTION
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    html,
+    html *,
+    html *::before,
+    html *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
