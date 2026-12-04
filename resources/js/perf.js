@@ -21,7 +21,8 @@ if (lite) {
     html.lite *, html.lite *::before, html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
     html.lite *:not(video):not(#bg-video):not(img){filter:none!important}
     html.lite *:not(.pf-stage){will-change:auto!important}
-    html.lite .glass, html.lite #hx-menu, html.lite .hx-panel{background-color:rgba(4,10,7,.94)!important}
+    /* warna panel mengikuti tema aktif (merah / hijau) lewat variabel --hx-dark */
+    html.lite .glass, html.lite #hx-menu, html.lite .hx-panel, html.lite .hx-theme-panel{background-color:rgba(var(--hx-dark),.94)!important}
     /* garis scanner & dekorasi bergerak (tipis, dekoratif) */
     html.lite i[class*="scan"], html.lite div[class*="fx-grid"], html.lite div[class*="fx-scan"], html.lite [class*="hatch"]{display:none!important}
     /* animasi masuk lebih cepat, tanpa jeda berantai */

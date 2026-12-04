@@ -117,15 +117,10 @@
                 <!-- THEME PICKER -->
                 <div class="hx-theme" id="hx-theme">
 
-                    <!-- THEME TOGGLE -->
-                    <button
-                        type="button"
-                        class="hx-theme-btn"
-                        id="hx-theme-toggle"
-                        data-theme-toggle
-                        aria-expanded="false"
-                        aria-controls="hx-theme-panel"
-                        aria-label="Buka pilihan warna tema"
+                   <button type="button" class="hx-theme-btn" id="hx-theme-toggle"
+    aria-expanded="false"
+    aria-controls="hx-theme-panel"
+    aria-label="Buka pilihan warna tema">
                     >
                         <span class="hx-theme-indicator" aria-hidden="true"></span>
 
