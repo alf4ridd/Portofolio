@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="id" class="no-js">
+<html lang="id" class="no-js" data-theme="red">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="Portfolio {{ $p['name'] }} — Web Developer, siswa SMKN 4 Payakumbuh.">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#0d0002" id="theme-color-meta">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ url('/') }}">
 
@@ -20,6 +20,18 @@
     <meta name="twitter:card" content="summary">
 
     <title>Alfarid Fefrian | Web Developer</title>
+
+    {{-- Terapkan tema tersimpan sebelum halaman tampil (mencegah kedip warna) --}}
+    <script>
+        (function () {
+            var t = 'red';
+            try {
+                var s = localStorage.getItem('hx-theme') || localStorage.getItem('af-theme');
+                if (s === 'red' || s === 'green') t = s;
+            } catch (e) {}
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -1,7 +1,7 @@
-
 import './perf.js';   // Mode ringan untuk HP (harus paling atas)
 import './logo.js';   // Logo emblem <AF /> di navbar
 import './theme.js';  // Pengaturan tema Crimson Red dan Matrix Green
+import './project-flip.js';  // Kartu project berputar 3D dengan QR code di belakang
 import { t } from './lang.js';
 
 /* Efek tambahan dimuat terpisah */

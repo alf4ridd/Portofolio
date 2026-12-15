@@ -58,7 +58,30 @@
 
         <div class="hx-menu-div" aria-hidden="true"></div>
 
-        {{-- SFX control (sinkron dengan tombol SFX di navbar) --}}
+        {{-- Pilih tema warna (diatur oleh resources/js/theme.js) --}}
+        <div class="hx-tp">
+            <div class="hx-tp-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2-.5-1.2.2-2.5 1.6-2.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><path d="M7.5 11h.01M10 7.5h.01M14.5 7.5h.01M17 11h.01"/></svg>
+                <span>THEME</span>
+            </div>
+
+            <div class="hx-tp-opts" role="radiogroup" aria-label="Pilih tema warna">
+                <button type="button" class="hx-tp-opt" role="radio" aria-checked="true" data-theme-set="red" style="--c:#d4141f">
+                    <i class="hx-tp-dot" aria-hidden="true"></i>
+                    <span>CRIMSON RED</span>
+                </button>
+                <button type="button" class="hx-tp-opt" role="radio" aria-checked="false" data-theme-set="green" style="--c:#00ff55">
+                    <i class="hx-tp-dot" aria-hidden="true"></i>
+                    <span>MATRIX GREEN</span>
+                </button>
+            </div>
+
+            <span id="hx-tp-live" class="hx-tp-live" aria-live="polite"></span>
+        </div>
+
+        <div class="hx-menu-div" aria-hidden="true"></div>
+
+        {{-- SFX control --}}
         <div class="hx-menu-sfx">
             <span class="hx-menu-sfx-l">
                 <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
