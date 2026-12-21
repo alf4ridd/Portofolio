@@ -95,14 +95,23 @@ const DICT = [
     'Menjadi web developer profesional yang mampu membangun produk digital modern dan inovatif.',
   ],
 
-  // Projects (hanya Sidesa)
+  // Projects (Sidesa + MediaRent)
   ['Some of the projects I have built.', 'Beberapa karya yang saya bangun.'],
   ['Live Demo', 'Demo Langsung'],
   ['Source Code', 'Kode Sumber'],
+  ['Open website', 'Buka website'],
   ['Sidesa Website', 'Website Sidesa'],
   [
     'A village information system to manage village data and village services.',
     'Sistem Informasi Desa untuk mengelola data dan Layanan Desa.',
+  ],
+  [
+    'A Village Information System to manage village data and services. Residents can submit letters, file complaints, and access village information digitally.',
+    'Sistem Informasi Desa untuk mengelola data dan layanan desa. Warga bisa mengajukan surat, menyampaikan pengaduan, dan mengakses informasi desa secara digital.',
+  ],
+  [
+    'An online system for borrowing electronic and multimedia equipment. Users can submit borrowing requests in minutes, track approvals, and return items on time.',
+    'Sistem peminjaman alat elektronik dan multimedia secara online. Pengguna bisa mengajukan peminjaman dalam hitungan menit, memantau persetujuan, dan mengembalikan alat tepat waktu.',
   ],
 ];
 

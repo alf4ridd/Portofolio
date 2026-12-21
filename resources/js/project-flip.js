@@ -2,25 +2,48 @@
  * project-flip.js — klik kartu project, kartu berputar 3D dan menampilkan QR code di sisi belakang.
  * Tidak perlu mengubah Blade: kartu dicari otomatis di #projects (.glass yang berisi gambar + link).
  *
- * QR code: file gambar di resources/images/barcode.gif (berisi https://sidesa.tefa-bcs.org).
+ * QR code (file gambar di resources/images/):
+ *   - barcode.gif      -> Website Sidesa   (https://sidesa.tefa-bcs.org)
+ *   - qr-mediarent.png -> MediaRent        (https://peminjamanalat-gamma.vercel.app/)
  * Project lain bisa diberi QR sendiri lewat atribut pada kartu: data-qr="/path/qr.png" data-qr-url="https://..."
+ *
+ * PERFORMA (HP kentang):
+ *   - Mode ringan (class .pj-lite di <html>) aktif otomatis kalau perangkat lemah:
+ *       hemat data, RAM <= 3 GB, atau layar sentuh dengan RAM <= 4 GB / CPU <= 4 core.
+ *   - Selain itu FPS diukur: saat section Projects pertama kali terlihat dan saat putaran pertama.
+ *     Kalau di bawah 34 FPS, mode ringan dinyalakan dan diingat di localStorage ("pj-lite").
+ *   - Paksa lewat alamat: ?lite=1 (selalu ringan), ?lite=0 (selalu penuh, tanpa pengukuran).
+ *   - Lama putaran dibaca dari --pj-dur di CSS, jadi JS dan CSS selalu sinkron.
+ *   - Browser lama tanpa properti `rotate` : kartu berganti langsung tanpa animasi (tidak error).
  */
 import '../css/project-flip.css';
 import qrSidesa from '../images/barcode.gif';
+import qrMediarent from '../images/qr-mediarent.png';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const root = document.documentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canRotate = !!(window.CSS && CSS.supports && CSS.supports('rotate', 'y 10deg'));
 
-/* ---- Daftar QR yang tersedia ---- */
+/* ---- Daftar QR yang tersedia ----
+ * size = lebar tampil QR (px). Pilih kelipatan jumlah modul supaya tajam:
+ *   MediaRent 33 modul x 5 px = 165 px. Tanpa size -> 150 px.
+ */
 const QR_LIST = [
     {
         title: /sidesa/i,
         host: /(^|\.)sidesa\.tefa-bcs\.org$/i,
         src: qrSidesa,
         url: 'https://sidesa.tefa-bcs.org',
+    },
+    {
+        title: /media\s*rent/i,
+        host: /(^|\.)peminjamanalat-gamma\.vercel\.app$/i,
+        src: qrMediarent,
+        url: 'https://peminjamanalat-gamma.vercel.app/',
+        size: 165,
     },
 ];
 
@@ -46,6 +69,110 @@ const ICON = {
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
 };
 
+/* =====================================================
+   MODE RINGAN (HP kentang)
+   ===================================================== */
+const LITE_KEY = 'pj-lite';
+const FPS_MIN = 34;                                   // di bawah ini dianggap patah-patah
+
+const store = {
+    get() { try { return localStorage.getItem(LITE_KEY); } catch { return null; } },
+    set(v) { try { localStorage.setItem(LITE_KEY, v); } catch { /* abaikan */ } },
+};
+
+const isLite = () => root.classList.contains('pj-lite');
+
+const applyLite = (on, persist = false) => {
+    root.classList.toggle('pj-lite', on);
+    if (persist && on) store.set('1');
+};
+
+const isWeakDevice = () => {
+    const n = navigator;
+    const mem = n.deviceMemory || 0;                  // 0 = tidak diketahui (Safari/Firefox)
+    const cores = n.hardwareConcurrency || 0;
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const conn = n.connection || n.mozConnection || n.webkitConnection || {};
+
+    if (conn.saveData) return true;
+    if (mem && mem <= 3) return true;
+    if (coarse && mem && mem <= 4) return true;
+    if (coarse && cores && cores <= 4) return true;
+
+    // kalau perf.js proyek ini sudah menandai perangkat lemah lewat class di <html>
+    return ['lite', 'perf-lite', 'is-lite', 'low-end', 'lowend'].some((c) => root.classList.contains(c));
+};
+
+let autoCheck = true;                                 // false kalau dipaksa lewat ?lite=0 / tersimpan "0"
+
+const initLite = () => {
+    let q = null;
+    try { q = new URLSearchParams(location.search).get('lite'); } catch { /* abaikan */ }
+
+    if (q === '1') { store.set('1'); applyLite(true); return; }
+    if (q === '0') { store.set('0'); autoCheck = false; applyLite(false); return; }
+
+    const saved = store.get();
+    if (saved === '1') { applyLite(true); return; }
+    if (saved === '0') { autoCheck = false; applyLite(false); return; }
+
+    if (isWeakDevice()) applyLite(true);
+};
+
+/* Ukur FPS rata-rata selama `ms` milidetik. hidden = true kalau tab sempat tidak aktif (hasil diabaikan). */
+const measureFps = (ms) => new Promise((resolve) => {
+    let frames = 0;
+    let t0 = 0;
+    let hidden = document.hidden;
+
+    const tick = (t) => {
+        if (document.hidden) hidden = true;
+        if (!t0) t0 = t;
+        frames++;
+
+        if (t - t0 >= ms) resolve({ fps: ((frames - 1) / (t - t0)) * 1000, hidden });
+        else requestAnimationFrame(tick);
+    };
+
+    requestAnimationFrame(tick);
+});
+
+const judgeFps = (ms) => {
+    if (!autoCheck || isLite() || reduceMotion) return;
+
+    measureFps(ms).then(({ fps, hidden }) => {
+        if (hidden || !autoCheck || isLite()) return;
+        if (fps < FPS_MIN) {
+            applyLite(true, true);
+            console.info(`[project-flip] FPS ${fps.toFixed(0)} < ${FPS_MIN}: mode ringan dinyalakan`);
+        }
+    });
+};
+
+/* Ukur sekali saat section Projects pertama kali terlihat, sebelum pengunjung mencoba flip */
+const probeWhenVisible = () => {
+    if (!autoCheck || isLite() || reduceMotion || !('IntersectionObserver' in window)) return;
+
+    const section = $('#projects');
+    if (!section) return;
+
+    const io = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        setTimeout(() => judgeFps(700), 700);         // tunggu animasi masuk (reveal) selesai
+    }, { threshold: 0.15 });
+
+    io.observe(section);
+};
+
+/* Lama putaran (ms) dibaca dari CSS (--pj-dur) supaya selalu cocok dengan animasi */
+const flipDuration = () => {
+    const v = getComputedStyle(root).getPropertyValue('--pj-dur').trim();
+    const n = parseFloat(v);
+    if (!n) return 1300;
+    return /ms$/.test(v) ? n : n * 1000;
+};
+
 /* ---- Util ---- */
 const findLink = (card) => {
     const links = $$('a[href]', card).filter((a) => !a.closest('.pj-hint'));
@@ -58,7 +185,7 @@ const safeHost = (url) => {
 
 const resolveQR = (card, title, href) => {
     if (card.dataset.qr) {
-        return { src: card.dataset.qr, url: card.dataset.qrUrl || href };
+        return { src: card.dataset.qr, url: card.dataset.qrUrl || href, size: Number(card.dataset.qrSize) || 0 };
     }
     return QR_LIST.find((q) => (href && q.host.test(safeHost(href))) || q.title.test(title)) || null;
 };
@@ -74,7 +201,7 @@ const copyText = async (text) => {
         document.body.appendChild(area);
         area.select();
         let ok = false;
-        try { ok = document.execCommand('copy'); } catch {}
+        try { ok = document.execCommand('copy'); } catch { /* abaikan */ }
         area.remove();
         return ok;
     }
@@ -102,7 +229,7 @@ const buildBack = () => {
                 <i class="pj-qr-c pj-qr-c-a"></i><i class="pj-qr-c pj-qr-c-b"></i>
                 <i class="pj-qr-c pj-qr-c-c"></i><i class="pj-qr-c pj-qr-c-d"></i>
                 <div class="pj-qr-tile">
-                    <img alt="" draggable="false" width="150" height="150">
+                    <img alt="" draggable="false" decoding="async" width="150" height="150">
                     <i class="pj-laser" aria-hidden="true"></i>
                 </div>
             </div>
@@ -120,6 +247,7 @@ const buildBack = () => {
 
 /* ---- Satu kartu ---- */
 const flippers = [];
+let fpsWatched = false;                               // pengukuran FPS saat putaran pertama, sekali saja
 
 const setupCard = (card) => {
     const parent = card.parentElement;
@@ -159,7 +287,7 @@ const setupCard = (card) => {
     card.appendChild(hint);
 
     const q = (k) => $(`[data-k="${k}"]`, back);
-    const state = { card, back, parent, hint, flipped: false, busy: false, url: '', timer: 0 };
+    const state = { card, back, parent, hint, flipped: false, busy: false, url: '', timer: 0, set: null, fill: null };
     flippers.push(state);
 
     /* Posisikan sisi belakang tepat di atas kartu */
@@ -186,13 +314,20 @@ const setupCard = (card) => {
     state.place = place;
     place();
 
+    /* Hitung ulang paling banyak sekali per frame (hemat di HP saat address bar naik-turun) */
+    let placeRaf = 0;
+    const schedulePlace = () => {
+        if (placeRaf) return;
+        placeRaf = requestAnimationFrame(() => { placeRaf = 0; place(); });
+    };
+
     if ('ResizeObserver' in window) {
-        const ro = new ResizeObserver(place);
+        const ro = new ResizeObserver(schedulePlace);
         ro.observe(card);
         ro.observe(parent);
     }
-    window.addEventListener('resize', place);
-    window.addEventListener('load', place);
+    window.addEventListener('resize', schedulePlace, { passive: true });
+    window.addEventListener('load', schedulePlace);
 
     /* Isi konten sisi belakang (dibaca ulang tiap membalik agar ikut bahasa) */
     const fill = () => {
@@ -221,8 +356,9 @@ const setupCard = (card) => {
         const noqr = $('.pj-noqr', back);
 
         if (qr) {
-            img.src = qr.src;
+            if (img.getAttribute('src') !== qr.src) img.src = qr.src;
             img.alt = `${t.qrAlt} ${title}`;
+            back.style.setProperty('--qr', (qr.size || 150) + 'px');
             wrap.hidden = false;
             noqr.hidden = true;
         } else {
@@ -246,12 +382,12 @@ const setupCard = (card) => {
         const tile = $('.pj-qr-tile', back);
         if (tile) tile.style.setProperty('--pj-tile-h', tile.offsetHeight + 'px');
     };
+    state.fill = fill;
 
     hint.setAttribute('aria-label', T().hint);
     hint.title = T().hint;
 
     /* Balik kartu — animasi fisik (terangkat, berputar, mendarat membal) */
-    const DURATION = 1300;                        // samakan dengan --pj-dur di CSS
     const moving = [card, back, shadow, edge];
 
     const setFlipped = (on, focus = true) => {
@@ -270,6 +406,10 @@ const setupCard = (card) => {
 
         if (on) fill();
 
+        // tanpa animasi kalau reduce motion atau browser belum mengenal properti `rotate`
+        const animate = !reduceMotion && canRotate;
+        const duration = animate ? flipDuration() : 0;
+
         // mulai ulang animasi dari awal
         moving.forEach((el) => el.classList.remove('pj-go-fwd', 'pj-go-rev'));
         void card.offsetWidth;
@@ -282,8 +422,14 @@ const setupCard = (card) => {
         card.setAttribute('aria-hidden', String(on));
         back.setAttribute('aria-hidden', String(!on));
 
-        if (!reduceMotion) {
+        if (animate) {
             moving.forEach((el) => el.classList.add(on ? 'pj-go-fwd' : 'pj-go-rev'));
+
+            // putaran pertama: kalau terasa patah-patah, kartu berikutnya memakai mode ringan
+            if (!fpsWatched && autoCheck && !isLite()) {
+                fpsWatched = true;
+                judgeFps(Math.max(400, duration - 100));
+            }
         }
 
         clearTimeout(state.timer);
@@ -292,7 +438,7 @@ const setupCard = (card) => {
             state.busy = false;
 
             if (focus) (on ? q('back') : hint).focus({ preventScroll: true });
-        }, reduceMotion ? 0 : DURATION);
+        }, duration);
     };
     state.set = setFlipped;
 
@@ -336,7 +482,11 @@ const setupCard = (card) => {
 
 /* ---- Mulai ---- */
 const findCards = () => {
-    const ok = (card) => card && card.querySelector('img') && card.querySelector('a[href]') && !card.parentElement.closest('.glass');
+    const ok = (card) => card
+        && !card.classList.contains('pj-card')            // jangan pasang dua kali (mis. HMR)
+        && card.querySelector('img')
+        && card.querySelector('a[href]')
+        && !card.parentElement.closest('.glass');
 
     /* 1) Cara utama: kartu .glass di dalam #projects */
     let cards = $$('#projects .glass').filter(ok);
@@ -350,11 +500,17 @@ const findCards = () => {
 };
 
 const init = () => {
+    if (window.__pjFlipReady) return;
+    window.__pjFlipReady = true;
+
+    initLite();
+
     const cards = findCards();
 
-    console.info(`[project-flip] kartu project ditemukan: ${cards.length}`);
+    console.info(`[project-flip] kartu project ditemukan: ${cards.length} | mode ringan: ${isLite() ? 'ya' : 'tidak'}`);
 
     cards.forEach(setupCard);
+    probeWhenVisible();
 
     /* Escape menutup kartu yang terbuka */
     document.addEventListener('keydown', (e) => {
@@ -363,6 +519,11 @@ const init = () => {
         const open = flippers.find((f) => f.flipped);
         if (open) open.set(false);
     });
+
+    /* Ganti bahasa ID/EN saat kartu sedang terbuka: isi sisi belakang ikut berganti */
+    new MutationObserver(() => {
+        flippers.forEach((f) => { if (f.flipped && f.fill) f.fill(); });
+    }).observe(root, { attributes: true, attributeFilter: ['lang'] });
 };
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

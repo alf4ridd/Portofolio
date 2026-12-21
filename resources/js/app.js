@@ -19,16 +19,6 @@ const reduceMotion = window.matchMedia(
 root.classList.add('js');
 
 /* ==========================================================
-   HERO READY
-========================================================== */
-
-let resolveHero;
-
-const heroGo = new Promise((resolve) => {
-    resolveHero = resolve;
-});
-
-/* ==========================================================
    BACKGROUND VIDEO
 ========================================================== */
 
@@ -54,7 +44,6 @@ const intro = $('#intro');
 
 if (!intro) {
     root.classList.remove('intro-pending');
-    resolveHero();
 } else {
     const term = $('#in-term');
     const bar = $('#in-bar');
@@ -132,7 +121,6 @@ if (!intro) {
 
         setTimeout(() => {
             root.classList.remove('intro-pending');
-            resolveHero();
         }, 350);
 
         setTimeout(() => intro.remove(), 1300);
@@ -289,6 +277,23 @@ if (hxNav && hxBurger && hxMenu) {
 }
 
 /* ==========================================================
+   KEMBALI KE ATAS (logo navbar & tombol footer)
+========================================================== */
+
+$$('.hx-brand, .hx-top').forEach((link) => {
+    link.addEventListener('click', (e) => {
+        e.preventDefault();
+
+        window.scrollTo({
+            top: 0,
+            behavior: reduceMotion ? 'auto' : 'smooth'
+        });
+
+        history.replaceState(null, '', location.pathname + location.search);
+    });
+});
+
+/* ==========================================================
    MENU AKTIF SAAT SCROLL
 ========================================================== */
 
@@ -331,7 +336,7 @@ if ('IntersectionObserver' in window) {
    AUTO STAGGER REVEAL
 ========================================================== */
 
-$$('main section[id]:not(#home)').forEach((section) => {
+$$('main section[id]').forEach((section) => {
     let i = 0;
 
     $$('h2, .glass, form', section).forEach((element) => {
@@ -376,229 +381,6 @@ if ('IntersectionObserver' in window) {
 } else {
     $$('.reveal').forEach((element) => {
         element.classList.add('is-visible');
-    });
-}
-
-/* ==========================================================
-   TYPING EFFECT NAVBAR / HERO LAMA
-========================================================== */
-
-const typingEl = $('#typing');
-
-if (typingEl) {
-    let words = [];
-
-    try {
-        words = JSON.parse(typingEl.dataset.roles || '[]');
-    } catch (error) {
-        console.warn('[typing]', error);
-    }
-
-    if (reduceMotion || !words.length) {
-        typingEl.textContent = words.join(' | ');
-    } else {
-        typingEl.textContent = '';
-
-        let w = 0;
-        let i = 0;
-        let deleting = false;
-
-        const tick = () => {
-            const word = words[w % words.length];
-
-            typingEl.textContent = word.slice(0, i);
-
-            let delay = deleting ? 35 : 75;
-
-            if (!deleting && i === word.length) {
-                deleting = true;
-                delay = 1400;
-            } else if (deleting && i === 0) {
-                deleting = false;
-                w++;
-                delay = 300;
-            } else {
-                i += deleting ? -1 : 1;
-            }
-
-            setTimeout(tick, delay);
-        };
-
-        heroGo.then(() => setTimeout(tick, 1100));
-    }
-}
-
-/* ==========================================================
-   HERO HUD TYPING
-========================================================== */
-
-const hxTyped = $('#hx-typed');
-
-if (hxTyped) {
-    const roleBox = hxTyped.closest('.hx-role') || hxTyped.parentElement;
-
-    $$('.hx-prompt', roleBox).forEach((element) => element.remove());
-
-    [...roleBox.childNodes].forEach((node) => {
-        if (
-            node.nodeType === 3 &&
-            /^\s*>\s*$/.test(node.textContent)
-        ) {
-            node.remove();
-        }
-    });
-
-    let raw = [];
-
-    try {
-        raw = JSON.parse(hxTyped.dataset.words || '[]');
-    } catch {}
-
-    const words = raw
-        .filter((word) => {
-            return !/^\s*(programmer|front[\s-]?end\s+developer)\s*$/i.test(word);
-        })
-        .map((word) => {
-            return /^\s*web\s+developer\s*$/i.test(word)
-                ? (
-                    word === word.toUpperCase()
-                        ? 'WEB FULLSTACK'
-                        : 'Web Fullstack'
-                )
-                : word;
-        });
-
-    const full = words.join(' | ');
-
-    const paint = (text) => {
-        hxTyped.innerHTML = text.replace(
-            /\|/g,
-            '<b class="hx-sep">|</b>'
-        );
-    };
-
-    if (words.length) {
-        if (reduceMotion) {
-            paint(full);
-        } else {
-            let n = 0;
-            let dir = 1;
-            let timer = 0;
-            let running = false;
-            let visible = true;
-            let ready = false;
-
-            const lock = () => {
-                const current = n;
-
-                paint(full);
-
-                roleBox.style.minHeight = '';
-                roleBox.style.minHeight = roleBox.offsetHeight + 'px';
-
-                paint(full.slice(0, current));
-            };
-
-            lock();
-            paint('');
-
-            const wait = (fn, ms) => {
-                clearTimeout(timer);
-                timer = setTimeout(fn, ms);
-            };
-
-            const loop = () => {
-                if (!ready || !visible || document.hidden) {
-                    running = false;
-                    return;
-                }
-
-                running = true;
-
-                if (dir === 1) {
-                    paint(full.slice(0, ++n));
-
-                    if (n >= full.length) {
-                        dir = -1;
-                        return wait(loop, 2600);
-                    }
-
-                    return wait(
-                        loop,
-                        full[n - 1] === '|' ? 180 : 55
-                    );
-                }
-
-                paint(full.slice(0, --n));
-
-                if (n <= 0) {
-                    dir = 1;
-                    return wait(loop, 700);
-                }
-
-                wait(loop, 22);
-            };
-
-            const kick = () => {
-                if (!running && ready && visible && !document.hidden) {
-                    wait(loop, n ? 150 : 0);
-                }
-            };
-
-            heroGo.then(() => {
-                setTimeout(() => {
-                    ready = true;
-                    kick();
-                }, 1700);
-            });
-
-            if ('IntersectionObserver' in window) {
-                new IntersectionObserver((entries) => {
-                    visible = entries.some(
-                        (entry) => entry.isIntersecting
-                    );
-
-                    if (visible) kick();
-                }).observe(roleBox);
-            }
-
-            document.addEventListener('visibilitychange', kick);
-
-            let resizeTimer = 0;
-
-            window.addEventListener('resize', () => {
-                clearTimeout(resizeTimer);
-                resizeTimer = setTimeout(lock, 200);
-            });
-        }
-    }
-}
-
-/* ==========================================================
-   GREETING HERO
-========================================================== */
-
-const hxHello = $('#hx-hello-t');
-
-if (hxHello && !reduceMotion) {
-    const text = hxHello.textContent.trim();
-
-    hxHello.textContent = '';
-
-    heroGo.then(() => {
-        setTimeout(() => {
-            let i = 0;
-
-            const type = () => {
-                hxHello.textContent = text.slice(0, ++i);
-
-                if (i < text.length) {
-                    setTimeout(type, 32);
-                }
-            };
-
-            type();
-        }, 300);
     });
 }
 
@@ -773,7 +555,6 @@ if (
 ) {
     const ring = $('.fx-cursor');
     const dot = $('.fx-dot');
-    const hero = $('.hx-hero-inner');
 
     let tx = innerWidth / 2;
     let ty = innerHeight / 2;
@@ -811,11 +592,6 @@ if (
         if (video) {
             video.style.transform =
                 `scale(1.05) translate3d(${-cx * 10}px,${-cy * 7}px,0)`;
-        }
-
-        if (hero) {
-            hero.style.transform =
-                `translate3d(${-cx * 7}px,${-cy * 5}px,0)`;
         }
 
         if (
@@ -970,35 +746,6 @@ if (sfxBtns.length) {
         ) {
             blip(700 + Math.random() * 200);
         }
-    });
-}
-
-/* ==========================================================
-   HUD FRAME NAMA
-========================================================== */
-
-const nameBox = $('.hx-namebox');
-
-if (nameBox) {
-    [
-        'hx-scanline',
-        'hx-tick hx-tick-tl',
-        'hx-tick hx-tick-tr',
-        'hx-tick hx-tick-bl',
-        'hx-tick hx-tick-br'
-    ].forEach((className) => {
-        const element = document.createElement('i');
-
-        element.className = className;
-        element.setAttribute('aria-hidden', 'true');
-
-        nameBox.appendChild(element);
-    });
-
-    heroGo.then(() => {
-        setTimeout(() => {
-            nameBox.classList.add('hx-framed');
-        }, reduceMotion ? 0 : 900);
     });
 }
 

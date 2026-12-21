@@ -55,8 +55,8 @@
 
     @include('portfolio.navbar')
 
-    <main class="relative z-10">
-        @include('portfolio.hero')
+    {{-- Section HOME/hero dihapus. pt-16 memberi ruang di bawah navbar untuk ABOUT; hapus kalau terlalu renggang --}}
+    <main class="relative z-10 pt-16">
         @include('portfolio.about')
         @include('portfolio.skills')
         @include('portfolio.projects')

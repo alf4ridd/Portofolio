@@ -2,10 +2,10 @@
     <div class="mx-auto max-w-5xl px-6">
         <h2 class="mb-10 text-center text-3xl font-bold text-white">Projects</h2>
 
-        {{-- Kartu project: hanya Sidesa, satu kolom, di tengah --}}
-        <div class="mx-auto grid max-w-md grid-cols-1 gap-8">
-            @foreach (collect($p['projects'])->filter(fn ($x) => str_contains(strtolower($x['title']), 'sidesa'))->take(1) as $pr)
-                <article class="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+        {{-- Kartu project: satu kolom di HP, dua kolom di layar sedang ke atas --}}
+        <div class="mx-auto grid max-w-md grid-cols-1 gap-8 md:max-w-none md:grid-cols-2">
+            @foreach ($p['projects'] as $pr)
+                <article class="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/5">
 
                     {{-- Foto project --}}
                     <a href="{{ $pr['demo'] ?? '#' }}" target="_blank" rel="noopener noreferrer"
@@ -22,7 +22,7 @@
                         @endif
                     </a>
 
-                    <div class="p-6">
+                    <div class="flex flex-1 flex-col p-6">
                         <h3 class="text-xl font-semibold text-white">{{ $pr['title'] }}</h3>
                         <p class="mt-2 text-sm leading-relaxed text-white/70">{{ $pr['desc'] }}</p>
 
@@ -33,8 +33,8 @@
                             @endforeach
                         </ul>
 
-                        {{-- Link --}}
-                        <div class="mt-6 flex flex-wrap gap-3">
+                        {{-- Link (selalu di bagian bawah kartu agar sejajar) --}}
+                        <div class="mt-auto flex flex-wrap gap-3 pt-6">
                             @if (!empty($pr['demo']) && $pr['demo'] !== '#')
                                 <a href="{{ $pr['demo'] }}" target="_blank" rel="noopener noreferrer"
                                    class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">

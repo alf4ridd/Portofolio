@@ -32,7 +32,7 @@ return [
         ['name' => 'Laravel',      'note' => 'framework',        'icon' => 'layers',   'level' => 90],
     ],
 
-    // thumb: path di folder public (file: public/assets/sidesa.png)
+    // thumb: path di folder public (contoh: public/assets/sidesa.png)
     'projects' => [
         [
             'title'  => 'Website Sidesa',
@@ -40,6 +40,14 @@ return [
             'tech'   => ['PHP', 'MySQL', 'Laravel 13', 'Blade', 'JavaScript', 'Tailwind CSS'],
             'thumb'  => 'assets/sidesa.png',
             'demo'   => 'https://sidesa.tefa-bcs.org/',
+            'source' => '#', // ganti dengan link GitHub, atau kosongkan dengan ''
+        ],
+        [
+            'title'  => 'MediaRent',
+            'desc'   => 'Sistem peminjaman alat elektronik dan multimedia secara online. Pengguna bisa mengajukan peminjaman dalam hitungan menit, memantau persetujuan, dan mengembalikan alat tepat waktu.',
+            'tech'   => ['PHP', 'MySQL', 'Laravel 13', 'Blade', 'JavaScript', 'Tailwind CSS'],
+            'thumb'  => 'assets/mediarent.jpg',
+            'demo'   => 'https://peminjamanalat-gamma.vercel.app/',
             'source' => '#', // ganti dengan link GitHub, atau kosongkan dengan ''
         ],
     ],

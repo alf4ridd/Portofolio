@@ -1,14 +1,28 @@
 /* =====================================================
-   PROJECT FLIP — balik kartu realistis
+   PROJECT FLIP — balik kartu realistis + mode ringan
    Klik kartu: terangkat -> berputar -> mendarat membal.
-   Bayangan di lantai, kilau cahaya, sisi gelap saat berpaling,
-   dan sisi tipis kartu saat tegak lurus ikut dianimasikan.
+
+   PERFORMA (HP kentang):
+   - Semua gerakan memakai transform / opacity saja (jalan di GPU,
+     tidak memicu layout atau repaint tiap frame).
+   - visibility dianimasikan terpisah supaya animasi putar tetap di GPU.
+   - will-change hanya dipasang selama berputar, lalu dilepas.
+   - Mode ringan (class .pj-lite di <html>) aktif otomatis di HP lemah:
+     tanpa bayangan blur, kilau, sisi tipis, tilt, dan lebih singkat.
    Diimpor oleh resources/js/project-flip.js
    ===================================================== */
 
 :root {
     --pj-dur: 1.3s;          /* lama putaran */
     --pj-persp: 1600px;      /* jarak pandang kamera */
+    --pj-t: .58s;            /* saat isi sisi belakang mulai muncul */
+}
+
+/* Mode ringan: lebih singkat, kamera lebih jauh, isi muncul lebih cepat */
+.pj-lite {
+    --pj-dur: .85s;
+    --pj-persp: 1300px;
+    --pj-t: .36s;
 }
 
 /* ---------- Panggung 3D (parent kartu) ---------- */
@@ -18,12 +32,9 @@
 
 /* ---------- Sisi depan = kartu project yang sudah ada ---------- */
 #projects .pj-card {
-    --b: 0deg;      /* sudut dasar sisi ini */
-    --s: 1;         /* arah kemiringan (cermin untuk sisi belakang) */
-    --v0: visible;
-    --v1: hidden;
-
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
     rotate: y 0deg;
@@ -40,7 +51,7 @@
     visibility: hidden;
 }
 
-/* Isi kartu ikut disembunyikan dari sisi belakang */
+/* Isi kartu ikut disembunyikan dari sisi belakang (Safari/Chrome kadang menembus) */
 #projects .pj-card > *,
 #projects .pj-card img {
     -webkit-backface-visibility: hidden;
@@ -58,6 +69,7 @@
     width: 42px;
     height: 42px;
     cursor: pointer;
+    touch-action: manipulation;
     color: var(--hx-g);
     background: rgba(var(--hx-dark), .82);
     border: 1.5px solid var(--hx-g);
@@ -97,11 +109,6 @@
 
 /* ---------- Sisi belakang ---------- */
 .pj-back {
-    --b: -180deg;
-    --s: -1;
-    --v0: hidden;
-    --v1: visible;
-
     position: absolute;
     z-index: 2;
     overflow: hidden;
@@ -119,6 +126,8 @@
     backface-visibility: hidden;
     pointer-events: none;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .pj-back.is-flipped {
@@ -127,7 +136,7 @@
     pointer-events: auto;
 }
 
-/* ---------- Bayangan di lantai & sisi tipis kartu ---------- */
+/* ---------- Bayangan di lantai & sisi tipis kartu (mode normal saja) ---------- */
 .pj-shadow {
     position: absolute;
     z-index: -1;
@@ -135,14 +144,13 @@
     opacity: 0;
     border-radius: 50%;
     background: radial-gradient(closest-side, rgba(0, 0, 0, .85), rgba(0, 0, 0, .4) 55%, transparent);
-    filter: blur(12px);
+    filter: blur(14px);              /* tetap, tidak dianimasikan */
 }
 
 .pj-edge {
     position: absolute;
     z-index: 5;
     width: 7px;
-    margin-left: -0px;
     pointer-events: none;
     opacity: 0;
     border-radius: 4px;
@@ -165,83 +173,136 @@
     background: linear-gradient(90deg, rgba(0, 0, 0, .92), rgba(0, 0, 0, .55) 55%, rgba(0, 0, 0, .8));
 }
 
+/* Kilau: lapisan gradien digeser dengan transform (ringan), bukan background-position */
 .pj-gloss {
-    background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .42) 47%, rgba(255, 255, 255, .14) 54%, transparent 68%);
-    background-size: 260% 100%;
-    background-position: 120% 0;
+    overflow: hidden;
+}
+
+.pj-gloss::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -60%;
+    width: 220%;
+    background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .42) 49%, rgba(255, 255, 255, .14) 55%, transparent 64%);
+    transform: translateX(45%);
 }
 
 /* =====================================================
-   KEYFRAME FISIK
+   KEYFRAME FISIK (nilai eksplisit agar jalan di GPU)
    Sudut tubuh kartu: 0 -> 90 (tegak lurus, terangkat tinggi)
    -> 187 (melampaui) -> 177 -> 181.5 -> 180 (mendarat membal).
-   --b = sudut dasar sisi (depan 0, belakang -180)
-   --s = pencerminan kemiringan
+   -f = sisi depan, -b = sisi belakang. lfwd/lrev = mode ringan.
    ===================================================== */
 
-@keyframes pj-fwd {
-    0%   { rotate: y calc(var(--b) + 0deg);     translate: 0 0 0;         transform: rotateX(0deg) rotateZ(0deg);
-           visibility: var(--v0); animation-timing-function: cubic-bezier(.55, 0, .85, .55); }
-    15%  { rotate: y calc(var(--b) + 14deg);    translate: 0 -4px 36px;   transform: rotateX(calc(var(--s) * 3deg)) rotateZ(calc(var(--s) * -.8deg));
-           animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
-    39%  { rotate: y calc(var(--b) + 90deg);    translate: 0 -10px 112px; transform: rotateX(calc(var(--s) * 7deg)) rotateZ(calc(var(--s) * -2.5deg));
-           animation-timing-function: cubic-bezier(.2, .65, .3, 1); }
-    39.8% { visibility: var(--v0); }
-    40%  { visibility: var(--v1); }
-    62%  { rotate: y calc(var(--b) + 187deg);   translate: 0 -4px 44px;   transform: rotateX(calc(var(--s) * 2.5deg)) rotateZ(calc(var(--s) * 1.4deg));
-           animation-timing-function: ease-in-out; }
-    79%  { rotate: y calc(var(--b) + 177deg);   translate: 0 0 12px;      transform: rotateX(calc(var(--s) * -1.2deg)) rotateZ(calc(var(--s) * -.4deg));
-           animation-timing-function: ease-in-out; }
-    91%  { rotate: y calc(var(--b) + 181.5deg); translate: 0 0 3px;       transform: rotateX(calc(var(--s) * .4deg)) rotateZ(calc(var(--s) * .1deg));
-           animation-timing-function: ease-in-out; }
-    100% { rotate: y calc(var(--b) + 180deg);   translate: 0 0 0;         transform: rotateX(0deg) rotateZ(0deg);
-           visibility: var(--v1); }
+@keyframes pj-fwd-f {
+    0% { rotate: y 0deg; translate: 0 0px 0px; transform: rotateX(0deg) rotateZ(0deg); animation-timing-function: cubic-bezier(.55, 0, .85, .55); }
+    15% { rotate: y 14deg; translate: 0 -4px 36px; transform: rotateX(3deg) rotateZ(-0.8deg); animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+    39% { rotate: y 90deg; translate: 0 -10px 112px; transform: rotateX(7deg) rotateZ(-2.5deg); animation-timing-function: cubic-bezier(.2, .65, .3, 1); }
+    62% { rotate: y 187deg; translate: 0 -4px 44px; transform: rotateX(2.5deg) rotateZ(1.4deg); animation-timing-function: ease-in-out; }
+    79% { rotate: y 177deg; translate: 0 0px 12px; transform: rotateX(-1.2deg) rotateZ(-0.4deg); animation-timing-function: ease-in-out; }
+    91% { rotate: y 181.5deg; translate: 0 0px 3px; transform: rotateX(0.4deg) rotateZ(0.1deg); animation-timing-function: ease-in-out; }
+    100% { rotate: y 180deg; translate: 0 0px 0px; transform: rotateX(0deg) rotateZ(0deg); }
 }
 
-@keyframes pj-rev {
-    0%   { rotate: y calc(var(--b) + 180deg);   translate: 0 0 0;         transform: rotateX(0deg) rotateZ(0deg);
-           visibility: var(--v0); animation-timing-function: cubic-bezier(.55, 0, .85, .55); }
-    15%  { rotate: y calc(var(--b) + 166deg);   translate: 0 -4px 36px;   transform: rotateX(calc(var(--s) * 3deg)) rotateZ(calc(var(--s) * .8deg));
-           animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
-    39%  { rotate: y calc(var(--b) + 90deg);    translate: 0 -10px 112px; transform: rotateX(calc(var(--s) * 7deg)) rotateZ(calc(var(--s) * 2.5deg));
-           animation-timing-function: cubic-bezier(.2, .65, .3, 1); }
-    39.8% { visibility: var(--v0); }
-    40%  { visibility: var(--v1); }
-    62%  { rotate: y calc(var(--b) - 7deg);     translate: 0 -4px 44px;   transform: rotateX(calc(var(--s) * 2.5deg)) rotateZ(calc(var(--s) * -1.4deg));
-           animation-timing-function: ease-in-out; }
-    79%  { rotate: y calc(var(--b) + 3deg);     translate: 0 0 12px;      transform: rotateX(calc(var(--s) * -1.2deg)) rotateZ(calc(var(--s) * .4deg));
-           animation-timing-function: ease-in-out; }
-    91%  { rotate: y calc(var(--b) - 1.5deg);   translate: 0 0 3px;       transform: rotateX(calc(var(--s) * .4deg)) rotateZ(calc(var(--s) * -.1deg));
-           animation-timing-function: ease-in-out; }
-    100% { rotate: y calc(var(--b) + 0deg);     translate: 0 0 0;         transform: rotateX(0deg) rotateZ(0deg);
-           visibility: var(--v1); }
+@keyframes pj-fwd-b {
+    0% { rotate: y -180deg; translate: 0 0px 0px; transform: rotateX(0deg) rotateZ(0deg); animation-timing-function: cubic-bezier(.55, 0, .85, .55); }
+    15% { rotate: y -166deg; translate: 0 -4px 36px; transform: rotateX(-3deg) rotateZ(0.8deg); animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+    39% { rotate: y -90deg; translate: 0 -10px 112px; transform: rotateX(-7deg) rotateZ(2.5deg); animation-timing-function: cubic-bezier(.2, .65, .3, 1); }
+    62% { rotate: y 7deg; translate: 0 -4px 44px; transform: rotateX(-2.5deg) rotateZ(-1.4deg); animation-timing-function: ease-in-out; }
+    79% { rotate: y -3deg; translate: 0 0px 12px; transform: rotateX(1.2deg) rotateZ(0.4deg); animation-timing-function: ease-in-out; }
+    91% { rotate: y 1.5deg; translate: 0 0px 3px; transform: rotateX(-0.4deg) rotateZ(-0.1deg); animation-timing-function: ease-in-out; }
+    100% { rotate: y 0deg; translate: 0 0px 0px; transform: rotateX(0deg) rotateZ(0deg); }
 }
 
-/* Penerapan animasi (kartu depan & belakang berputar serempak) */
-#projects .pj-card.pj-go-fwd,
+@keyframes pj-rev-f {
+    0% { rotate: y 180deg; translate: 0 0px 0px; transform: rotateX(0deg) rotateZ(0deg); animation-timing-function: cubic-bezier(.55, 0, .85, .55); }
+    15% { rotate: y 166deg; translate: 0 -4px 36px; transform: rotateX(3deg) rotateZ(0.8deg); animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+    39% { rotate: y 90deg; translate: 0 -10px 112px; transform: rotateX(7deg) rotateZ(2.5deg); animation-timing-function: cubic-bezier(.2, .65, .3, 1); }
+    62% { rotate: y -7deg; translate: 0 -4px 44px; transform: rotateX(2.5deg) rotateZ(-1.4deg); animation-timing-function: ease-in-out; }
+    79% { rotate: y 3deg; translate: 0 0px 12px; transform: rotateX(-1.2deg) rotateZ(0.4deg); animation-timing-function: ease-in-out; }
+    91% { rotate: y -1.5deg; translate: 0 0px 3px; transform: rotateX(0.4deg) rotateZ(-0.1deg); animation-timing-function: ease-in-out; }
+    100% { rotate: y 0deg; translate: 0 0px 0px; transform: rotateX(0deg) rotateZ(0deg); }
+}
+
+@keyframes pj-rev-b {
+    0% { rotate: y 0deg; translate: 0 0px 0px; transform: rotateX(0deg) rotateZ(0deg); animation-timing-function: cubic-bezier(.55, 0, .85, .55); }
+    15% { rotate: y -14deg; translate: 0 -4px 36px; transform: rotateX(-3deg) rotateZ(-0.8deg); animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+    39% { rotate: y -90deg; translate: 0 -10px 112px; transform: rotateX(-7deg) rotateZ(-2.5deg); animation-timing-function: cubic-bezier(.2, .65, .3, 1); }
+    62% { rotate: y -187deg; translate: 0 -4px 44px; transform: rotateX(-2.5deg) rotateZ(1.4deg); animation-timing-function: ease-in-out; }
+    79% { rotate: y -177deg; translate: 0 0px 12px; transform: rotateX(1.2deg) rotateZ(-0.4deg); animation-timing-function: ease-in-out; }
+    91% { rotate: y -181.5deg; translate: 0 0px 3px; transform: rotateX(-0.4deg) rotateZ(0.1deg); animation-timing-function: ease-in-out; }
+    100% { rotate: y -180deg; translate: 0 0px 0px; transform: rotateX(0deg) rotateZ(0deg); }
+}
+
+@keyframes pj-lfwd-f {
+    0% { rotate: y 0deg; translate: 0 0 0px; animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+    40% { rotate: y 90deg; translate: 0 0 70px; animation-timing-function: cubic-bezier(.25, .6, .35, 1); }
+    80% { rotate: y 184deg; translate: 0 0 16px; animation-timing-function: ease-in-out; }
+    100% { rotate: y 180deg; translate: 0 0 0px; }
+}
+
+@keyframes pj-lfwd-b {
+    0% { rotate: y -180deg; translate: 0 0 0px; animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+    40% { rotate: y -90deg; translate: 0 0 70px; animation-timing-function: cubic-bezier(.25, .6, .35, 1); }
+    80% { rotate: y 4deg; translate: 0 0 16px; animation-timing-function: ease-in-out; }
+    100% { rotate: y 0deg; translate: 0 0 0px; }
+}
+
+@keyframes pj-lrev-f {
+    0% { rotate: y 180deg; translate: 0 0 0px; animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+    40% { rotate: y 90deg; translate: 0 0 70px; animation-timing-function: cubic-bezier(.25, .6, .35, 1); }
+    80% { rotate: y -4deg; translate: 0 0 16px; animation-timing-function: ease-in-out; }
+    100% { rotate: y 0deg; translate: 0 0 0px; }
+}
+
+@keyframes pj-lrev-b {
+    0% { rotate: y 0deg; translate: 0 0 0px; animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+    40% { rotate: y -90deg; translate: 0 0 70px; animation-timing-function: cubic-bezier(.25, .6, .35, 1); }
+    80% { rotate: y -184deg; translate: 0 0 16px; animation-timing-function: ease-in-out; }
+    100% { rotate: y -180deg; translate: 0 0 0px; }
+}
+/* ---------- visibility dipisah dari animasi putar ---------- */
+@keyframes pj-vis-out {
+    0%, 39.9% { visibility: visible; }
+    40%, 100% { visibility: hidden; }
+}
+
+@keyframes pj-vis-in {
+    0%, 39.9% { visibility: hidden; }
+    40%, 100% { visibility: visible; }
+}
+
+/* ---------- Penerapan animasi (depan & belakang berputar serempak) ---------- */
+#projects .pj-card.pj-go-fwd {
+    animation: pj-fwd-f var(--pj-dur) both, pj-vis-out var(--pj-dur) both;
+    will-change: transform, rotate, translate;
+}
+
 .pj-back.pj-go-fwd {
-    animation: pj-fwd var(--pj-dur) both;
+    animation: pj-fwd-b var(--pj-dur) both, pj-vis-in var(--pj-dur) both;
+    will-change: transform, rotate, translate;
 }
 
-#projects .pj-card.pj-go-rev,
+#projects .pj-card.pj-go-rev {
+    animation: pj-rev-f var(--pj-dur) both, pj-vis-in var(--pj-dur) both;
+    will-change: transform, rotate, translate;
+}
+
 .pj-back.pj-go-rev {
-    animation: pj-rev var(--pj-dur) both;
+    animation: pj-rev-b var(--pj-dur) both, pj-vis-out var(--pj-dur) both;
+    will-change: transform, rotate, translate;
 }
 
-/* Arah putaran menentukan siapa yang "pergi" dan siapa yang "datang" */
-#projects .pj-card.pj-go-fwd { --v0: visible; --v1: hidden;  --b: 0deg; }
-.pj-back.pj-go-fwd           { --v0: hidden;  --v1: visible; --b: -180deg; }
-#projects .pj-card.pj-go-rev { --v0: hidden;  --v1: visible; --b: 0deg; }
-.pj-back.pj-go-rev           { --v0: visible; --v1: hidden;  --b: -180deg; }
-
-/* Gelap saat berpaling, terang saat menghadap */
+/* Gelap saat berpaling, terang saat menghadap (hanya opacity) */
 @keyframes pj-shade-away {
-    0%       { opacity: 0; }
+    0%        { opacity: 0; }
     39%, 100% { opacity: .9; }
 }
 
 @keyframes pj-shade-in {
-    0%, 39%  { opacity: .9; }
+    0%, 39%   { opacity: .9; }
     72%, 100% { opacity: 0; }
 }
 
@@ -255,62 +316,123 @@
     animation: pj-shade-in var(--pj-dur) both;
 }
 
-/* Kilau cahaya menyapu permukaan saat berputar */
-@keyframes pj-gloss-away {
-    0%   { opacity: 0; background-position: 120% 0; }
+/* Kilau cahaya: opacity di pembungkus + transform di lapisan gradien */
+@keyframes pj-gloss-fade-away {
+    0%   { opacity: 0; }
     12%  { opacity: 1; }
-    39%  { opacity: .8; background-position: 15% 0; }
+    39%  { opacity: .8; }
     40%, 100% { opacity: 0; }
 }
 
-@keyframes pj-gloss-in {
-    0%, 39% { opacity: 0; background-position: 120% 0; }
+@keyframes pj-gloss-move-away {
+    0%   { transform: translateX(45%); }
+    39%  { transform: translateX(-6%); }
+    100% { transform: translateX(-6%); }
+}
+
+@keyframes pj-gloss-fade-in {
+    0%, 39% { opacity: 0; }
     46%  { opacity: 1; }
-    80%  { opacity: .9; background-position: -25% 0; }
-    100% { opacity: 0; background-position: -45% 0; }
+    80%  { opacity: .9; }
+    100% { opacity: 0; }
+}
+
+@keyframes pj-gloss-move-in {
+    0%, 39% { transform: translateX(45%); }
+    100% { transform: translateX(-30%); }
 }
 
 #projects .pj-card.pj-go-fwd .pj-gloss,
 .pj-back.pj-go-rev .pj-gloss {
-    animation: pj-gloss-away var(--pj-dur) both;
+    animation: pj-gloss-fade-away var(--pj-dur) both;
+}
+
+#projects .pj-card.pj-go-fwd .pj-gloss::before,
+.pj-back.pj-go-rev .pj-gloss::before {
+    animation: pj-gloss-move-away var(--pj-dur) both;
 }
 
 #projects .pj-card.pj-go-rev .pj-gloss,
 .pj-back.pj-go-fwd .pj-gloss {
-    animation: pj-gloss-in var(--pj-dur) both;
+    animation: pj-gloss-fade-in var(--pj-dur) both;
 }
 
-/* Bayangan lantai: melebar saat kartu terangkat, menyempit saat tegak lurus */
+#projects .pj-card.pj-go-rev .pj-gloss::before,
+.pj-back.pj-go-fwd .pj-gloss::before {
+    animation: pj-gloss-move-in var(--pj-dur) both;
+}
+
+/* Bayangan lantai: hanya transform + opacity (blur tetap) */
 @keyframes pj-shadow {
-    0%   { opacity: 0;   transform: translateY(0) scale(1, 1);        filter: blur(12px); }
-    15%  { opacity: .55; transform: translateY(10px) scale(.97, 1.1); filter: blur(14px); }
-    39%  { opacity: .8;  transform: translateY(36px) scale(.16, 1.5); filter: blur(22px); }
-    62%  { opacity: .55; transform: translateY(16px) scale(.98, 1.15); filter: blur(16px); }
-    85%  { opacity: .22; transform: translateY(4px) scale(1, 1);      filter: blur(12px); }
-    100% { opacity: 0;   transform: none;                             filter: blur(12px); }
+    0%   { opacity: 0;   transform: translateY(0) scale(1, 1); }
+    15%  { opacity: .55; transform: translateY(10px) scale(.97, 1.1); }
+    39%  { opacity: .8;  transform: translateY(36px) scale(.16, 1.5); }
+    62%  { opacity: .55; transform: translateY(16px) scale(.98, 1.15); }
+    85%  { opacity: .22; transform: translateY(4px) scale(1, 1); }
+    100% { opacity: 0;   transform: none; }
 }
 
 .pj-shadow.pj-go-fwd,
 .pj-shadow.pj-go-rev {
     animation: pj-shadow var(--pj-dur) both;
+    will-change: transform, opacity;
 }
 
 /* Sisi tipis kartu: tampak sebentar saat kartu tegak lurus */
 @keyframes pj-edge {
-    0%, 33%  { opacity: 0; transform: translateY(-10px) scale(.4, 1.075); }
-    39.5%    { opacity: 1; transform: translateY(-10px) scale(1, 1.075); }
+    0%, 33%   { opacity: 0; transform: translateY(-10px) scale(.4, 1.075); }
+    39.5%     { opacity: 1; transform: translateY(-10px) scale(1, 1.075); }
     46%, 100% { opacity: 0; transform: translateY(-10px) scale(.4, 1.075); }
 }
 
 .pj-edge.pj-go-fwd,
 .pj-edge.pj-go-rev {
     animation: pj-edge var(--pj-dur) both;
+    will-change: transform, opacity;
 }
 
-/* Latar: grid + garis miring */
+/* =====================================================
+   MODE RINGAN (HP lemah) — efek berat dibuang
+   ===================================================== */
+
+/* Animasi putar versi ringan: lebih sedikit tahap, tanpa tilt */
+.pj-lite #projects .pj-card.pj-go-fwd { animation: pj-lfwd-f var(--pj-dur) both, pj-vis-out var(--pj-dur) both; }
+.pj-lite .pj-back.pj-go-fwd           { animation: pj-lfwd-b var(--pj-dur) both, pj-vis-in var(--pj-dur) both; }
+.pj-lite #projects .pj-card.pj-go-rev { animation: pj-lrev-f var(--pj-dur) both, pj-vis-in var(--pj-dur) both; }
+.pj-lite .pj-back.pj-go-rev           { animation: pj-lrev-b var(--pj-dur) both, pj-vis-out var(--pj-dur) both; }
+
+.pj-lite .pj-shadow,
+.pj-lite .pj-edge,
+.pj-lite .pj-gloss {
+    display: none !important;
+}
+
+.pj-lite .pj-hint {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(var(--hx-dark), .95);
+}
+
+.pj-lite .pj-hint::after,
+.pj-lite .pj-grid,
+.pj-lite .pj-qr::before {
+    animation: none !important;
+}
+
+.pj-lite #projects .pj-card,
+.pj-lite #projects .pj-card > * {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.pj-lite .pj-back {
+    box-shadow: 0 0 18px rgba(var(--hx-rgb), .35);
+}
+
+/* Latar: grid statis, hanya bergerak di mode normal dan hanya saat terlihat */
 .pj-grid {
     position: absolute;
-    inset: 0;
+    inset: -26px;
     pointer-events: none;
     background-image:
         linear-gradient(rgba(var(--hx-rgb), .09) 1px, transparent 1px),
@@ -318,11 +440,14 @@
     background-size: 26px 26px;
     -webkit-mask-image: radial-gradient(ellipse at center, #000 25%, transparent 80%);
     mask-image: radial-gradient(ellipse at center, #000 25%, transparent 80%);
+}
+
+.pj-back.is-flipped .pj-grid {
     animation: pj-drift 12s linear infinite;
 }
 
 @keyframes pj-drift {
-    to { background-position: 26px 26px, 26px 26px; }
+    to { transform: translate(26px, 26px); }
 }
 
 .pj-hatch {
@@ -344,7 +469,6 @@
     height: 18px;
     border: 3px solid var(--hx-g);
     pointer-events: none;
-    filter: drop-shadow(0 0 5px var(--hx-g));
     z-index: 3;
 }
 
@@ -398,6 +522,9 @@
     border-radius: 50%;
     background: var(--hx-g);
     box-shadow: 0 0 8px var(--hx-g);
+}
+
+.pj-back.is-flipped .pj-chip i {
     animation: hx-blink 1.6s infinite;
 }
 
@@ -408,6 +535,7 @@
     width: 36px;
     height: 36px;
     cursor: pointer;
+    touch-action: manipulation;
     color: var(--hx-g);
     background: rgba(var(--hx-rgb), .08);
     border: 1.5px solid var(--hx-g);
@@ -459,12 +587,12 @@
     inset: -6px;
     border-radius: 24px;
     background: radial-gradient(circle, rgba(var(--hx-rgb), .5), transparent 70%);
-    filter: blur(14px);
+    filter: blur(14px);              /* tetap; hanya opacity/transform yang bergerak */
     opacity: .55;
 }
 
 .pj-back.is-flipped .pj-qr::before {
-    animation: pj-aura 2.8s ease-in-out 1.4s infinite;
+    animation: pj-aura 2.8s ease-in-out calc(var(--pj-t) + .8s) infinite;
 }
 
 @keyframes pj-aura {
@@ -482,15 +610,15 @@
 
 .pj-qr-tile img {
     display: block;
-    width: 150px;
-    height: 150px;
+    width: var(--qr, 150px);
+    height: var(--qr, 150px);
     image-rendering: pixelated;
     image-rendering: -moz-crisp-edges;
     user-select: none;
     -webkit-user-drag: none;
 }
 
-/* Laser scanner */
+/* Laser scanner (transform + opacity saja) */
 .pj-laser {
     position: absolute;
     left: 0;
@@ -501,12 +629,15 @@
     opacity: 0;
     background: linear-gradient(180deg, transparent, rgba(var(--hx-rgb), .38));
     border-bottom: 3px solid var(--hx-g);
-    box-shadow: 0 6px 22px rgba(var(--hx-rgb), .8);
     transform: translateY(-100%);
 }
 
 .pj-back.is-flipped .pj-laser {
-    animation: pj-laser 2.6s ease-in-out 1.6s infinite;
+    animation: pj-laser 2.6s ease-in-out calc(var(--pj-t) + 1s) infinite;
+}
+
+.pj-lite .pj-back.is-flipped .pj-laser {
+    animation-duration: 3.2s;
 }
 
 @keyframes pj-laser {
@@ -522,9 +653,8 @@
     width: 26px;
     height: 26px;
     border: 3.5px solid var(--hx-g);
-    filter: drop-shadow(0 0 6px var(--hx-g));
     pointer-events: none;
-    transition: transform .7s cubic-bezier(.2, .8, .2, 1) .85s;
+    transition: transform .7s cubic-bezier(.2, .8, .2, 1) calc(var(--pj-t) + .27s);
 }
 
 .pj-qr-c-a { top: 0;    left: 0;  border-right: 0; border-bottom: 0; border-top-left-radius: 8px;     transform: translate(10px, 10px); }
@@ -584,6 +714,7 @@
     min-width: 112px;
     padding: 11px 18px;
     cursor: pointer;
+    touch-action: manipulation;
     text-decoration: none;
     border-radius: 9px;
     font: 700 .74rem var(--hx-mono);
@@ -639,14 +770,24 @@
 .pj-back.is-flipped .pj-noqr {
     opacity: 1;
     transform: none;
-    transition: opacity .55s ease .8s, transform .8s cubic-bezier(.34, 1.45, .5, 1) .8s;
+    transition: opacity .55s ease calc(var(--pj-t) + .22s), transform .8s cubic-bezier(.34, 1.45, .5, 1) calc(var(--pj-t) + .22s);
 }
 
-.pj-back.is-flipped .pj-b-top     { transition-delay: .58s; }
-.pj-back.is-flipped .pj-b-title   { transition-delay: .64s; }
-.pj-back.is-flipped .pj-b-sub     { transition-delay: .70s; }
-.pj-back.is-flipped .pj-host      { transition-delay: .98s; }
-.pj-back.is-flipped .pj-b-actions { transition-delay: 1.05s; }
+.pj-back.is-flipped .pj-b-top     { transition-delay: var(--pj-t); }
+.pj-back.is-flipped .pj-b-title   { transition-delay: calc(var(--pj-t) + .06s); }
+.pj-back.is-flipped .pj-b-sub     { transition-delay: calc(var(--pj-t) + .12s); }
+.pj-back.is-flipped .pj-host      { transition-delay: calc(var(--pj-t) + .40s); }
+.pj-back.is-flipped .pj-b-actions { transition-delay: calc(var(--pj-t) + .47s); }
+
+.pj-lite .pj-back.is-flipped .pj-b-top,
+.pj-lite .pj-back.is-flipped .pj-b-title,
+.pj-lite .pj-back.is-flipped .pj-b-sub,
+.pj-lite .pj-back.is-flipped .pj-host,
+.pj-lite .pj-back.is-flipped .pj-b-actions,
+.pj-lite .pj-back.is-flipped .pj-qr,
+.pj-lite .pj-back.is-flipped .pj-noqr {
+    transition-duration: .35s;
+}
 
 /* Atribut hidden harus menang atas display bawaan komponen */
 .pj-back [hidden] {
@@ -656,7 +797,7 @@
 /* Layar sempit */
 @media (max-width: 420px) {
     .pj-qr-tile { padding: 14px; }
-    .pj-qr-tile img { width: 128px; height: 128px; }
+    .pj-qr-tile img { width: calc(var(--qr, 150px) * .86); height: calc(var(--qr, 150px) * .86); }
     .pj-b-in { padding: 14px 14px 16px; }
     .pj-btn { min-width: 0; flex: 1; padding-inline: 10px; }
 }

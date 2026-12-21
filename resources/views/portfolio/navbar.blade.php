@@ -1,7 +1,6 @@
 @php
     /* Menu navigasi — urutan sama di navbar desktop dan panel hamburger */
     $navItems = [
-        ['id' => 'home',     'label' => 'HOME',     'icon' => '<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>'],
         ['id' => 'about',    'label' => 'ABOUT',    'icon' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'],
         ['id' => 'skills',   'label' => 'SKILLS',   'icon' => '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'],
         ['id' => 'projects', 'label' => 'PROJECTS', 'icon' => '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
@@ -13,7 +12,7 @@
 <div id="hx-backdrop" class="hx-backdrop" aria-hidden="true"></div>
 
 <header id="hx-nav" class="hx-nav">
-    <a href="#home" class="hx-brand" aria-label="Alfarid Fefrian — kembali ke Home">
+    <a href="#about" class="hx-brand" aria-label="Alfarid Fefrian — kembali ke atas">
         <span class="hx-logo"><span>&lt;AF /&gt;</span></span>
     </a>
 
