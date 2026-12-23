@@ -33,6 +33,33 @@
         })();
     </script>
 
+    {{-- Layar penutup: menutup halaman sampai landing siap (home.js menambahkan class hm-land).
+         Tanpa intro, halaman tanpa gaya akan sempat terlihat selama JS masih diunduh. --}}
+    <style id="boot-cover">
+        html:not(.hm-land):not(.hm-entered):not(.boot-timeout) { overflow: hidden; }
+        html:not(.hm-land):not(.hm-entered):not(.boot-timeout) body::before {
+            content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #000;
+        }
+        html:not(.hm-land):not(.hm-entered):not(.boot-timeout) body::after {
+            content: ""; position: fixed; left: 50%; top: 50%; z-index: 2147483001;
+            width: 180px; height: 2px; margin: -1px 0 0 -90px; border-radius: 2px;
+            background: linear-gradient(90deg, transparent, #00ff55, transparent);
+            box-shadow: 0 0 14px rgba(0, 255, 85, .7);
+            animation: boot-line 1.2s ease-in-out infinite;
+        }
+        @keyframes boot-line {
+            0%, 100% { transform: scaleX(.25); opacity: .35; }
+            50%      { transform: scaleX(1);   opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html:not(.hm-land):not(.hm-entered):not(.boot-timeout) body::after { animation: none; }
+        }
+    </style>
+    <script>
+        /* Pengaman: kalau landing belum siap setelah 12 detik, buka penutup supaya halaman tidak terkunci hitam */
+        setTimeout(function () { document.documentElement.classList.add('boot-timeout'); }, 12000);
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Code:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
@@ -45,9 +72,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    {{-- Intro cinematic: harus paling atas di dalam <body> --}}
-    @include('portfolio.intro')
-
     {{-- Background & lapisan efek --}}
     @include('portfolio.background-video')
     @include('portfolio.fx-layers')
