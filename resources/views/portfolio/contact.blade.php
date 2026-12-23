@@ -13,8 +13,8 @@
         ],
         [
             'name'  => 'INSTAGRAM',
-            'value' => '@ri4nmmnnn_',
-            'href'  => 'https://instagram.com/ri4nmmnnn_',
+            'value' => '@ri4nnnnnnn_',
+            'href'  => 'https://instagram.com/ri4nnnnnnn_',
             'ext'   => true,
             'icon'  => '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
         ],

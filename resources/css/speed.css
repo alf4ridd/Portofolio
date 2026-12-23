@@ -1,0 +1,54 @@
+/* speed.css — ringankan efek berat di HP lemah */
+.speed-skip #intro{display:none!important}
+
+.pj-lite .background-video,
+.pj-lite .video-overlay,
+.pj-lite .fx-grid,
+.pj-lite .fx-scan,
+.pj-lite .fx-cursor,
+.pj-lite .fx-dot{display:none!important}
+html.pj-lite body{
+  background:radial-gradient(ellipse at 50% 0%,rgba(var(--hx-rgb,0,255,70),.14),transparent 60%),#000;
+}
+
+.pj-lite .glass,.pj-lite .hx-nav,.pj-lite .hx-footer,.pj-lite .hx-menu,.pj-lite .hx-backdrop,
+.pj-lite .hx-desc,.pj-lite .sk-card,.pj-lite .sk-learn,.pj-lite .ct-card,.pj-lite .hx-theme-panel{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.pj-lite .hx-nav,.pj-lite .hx-footer{background:rgba(0,0,0,.92)!important}
+.pj-lite .hx-menu{background:rgba(0,0,0,.96)!important}
+
+.pj-lite .sk-ico,.pj-lite .sk-dot,.pj-lite .ct-dot,.pj-lite .sk-cursor{animation:none!important}
+.pj-lite main>section:not(#home){content-visibility:auto;contain-intrinsic-size:auto 900px}
+
+.pj-lite .hm-glowtext,.pj-lite .hm-shine,.pj-lite .hm-vig{display:none!important}
+.pj-lite .hm-person{will-change:auto}
+.pj-lite .hm-par-t,.pj-lite .hm-par-p{transform:none!important}
+.pj-lite .hm-w{box-shadow:none!important}
+
+/* ---------- scroll mulus ---------- */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+main>section:not(#home){contain:layout style}
+.sk-card,.ct-card,.glass{transform:translateZ(0)}
+
+/* saat menggulir: jeda animasi dekoratif & efek mahal (hanya sementara) */
+html.is-scrolling .fx-scan,
+html.is-scrolling .fx-grid,
+html.is-scrolling .sk-ico,
+html.is-scrolling .sk-dot,
+html.is-scrolling .ct-dot,
+html.is-scrolling .sk-cursor{animation-play-state:paused!important}
+html.is-scrolling .glass,html.is-scrolling .sk-card,html.is-scrolling .ct-card,
+html.is-scrolling .hx-nav,html.is-scrolling .hx-footer{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.is-scrolling .background-video{filter:none!important}
+html.is-scrolling *{pointer-events:none!important}
+
+/* HP lemah: transisi/ efek lebih ringan */
+.pj-lite *{text-shadow:none!important}
+.pj-lite .glass,.pj-lite .sk-card,.pj-lite .ct-card{box-shadow:none!important}
+.pj-lite #about img,.pj-lite .ab-photo img{filter:none!important}
+@media (hover:none){
+  .pj-lite *{transition-duration:.15s!important}
+}

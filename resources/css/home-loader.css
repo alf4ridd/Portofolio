@@ -1,0 +1,41 @@
+/* Panel loading ala "server error" (konsol, status server, log berjalan) */
+.hm-sc-box{width:min(560px,90vw);padding:0 0 14px;background:rgba(2,8,4,.82);
+  border:1px solid rgba(var(--hx-rgb,0,255,102),.45);
+  box-shadow:0 0 30px rgba(var(--hx-rgb,0,255,102),.18),inset 0 0 40px rgba(0,0,0,.6)}
+.hm-sc-box>.hm-sc-t,.hm-sc-box>.hm-sc-track,.hm-sc-box>.hm-sc-row,.hm-sc-box>.hm-sc-srv,.hm-sc-box>.hm-sc-log{margin-left:16px;margin-right:16px}
+
+.hm-sc-head{display:flex;align-items:center;gap:7px;padding:8px 12px;margin-bottom:14px;
+  background:rgba(var(--hx-rgb,0,255,102),.12);border-bottom:1px solid rgba(var(--hx-rgb,0,255,102),.35);
+  font-size:.62rem;letter-spacing:.16em}
+.hm-sc-head .d{display:block;flex:none;width:8px;height:8px;border-radius:50%;background:#ff5f57;box-shadow:none;transform:none}
+.hm-sc-head .d:nth-child(2){background:#febc2e}.hm-sc-head .d:nth-child(3){background:#28c840}
+.hm-sc-head .t{margin-left:6px;opacity:.85}
+.hm-sc-head em{margin-left:auto;font-style:normal;color:#ff2a3d;animation:hm-flick 1s steps(2) infinite}
+.hm-sc-head em::before{content:"● "}
+
+/* batang progres bersegmen */
+.hm-sc-track{height:10px;background:rgba(var(--hx-rgb,0,255,102),.14);
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 11px);
+          mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 11px)}
+
+.hm-sc-srv{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:14px;font-size:.6rem;letter-spacing:.1em}
+.hm-sc-srv div{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.hm-sc-srv b{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;flex:none}
+.hm-sc-srv span{flex:1;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-sc-srv u{text-decoration:none;font-weight:700}
+.hm-sc-srv .is-s{color:#7dffb0}.hm-sc-srv .is-e{color:#ff2a3d;border-color:rgba(255,42,61,.5);background:rgba(255,42,61,.08)}
+.hm-sc-srv .is-e b{animation:hm-flick .3s steps(2) infinite}
+.hm-sc-srv .is-w{color:#ffb300}.hm-sc-srv .is-o{color:var(--hx-g,#00ff66)}
+
+.hm-sc-log{margin-top:12px;height:7.6em;overflow:hidden;font-size:.6rem;line-height:1.1rem;letter-spacing:.04em;
+  border-top:1px dashed rgba(255,255,255,.14);padding-top:8px;display:flex;flex-direction:column;justify-content:flex-end}
+.hm-sc-log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9fd9b4}
+.hm-sc-log .l-warn{color:#ffb300}.hm-sc-log .l-fail,.hm-sc-log .l-fatl{color:#ff2a3d}
+.hm-sc-log .l-ok{color:#fff}
+
+.hm-shutter.is-err .hm-sc-box{border-color:rgba(255,42,61,.7);box-shadow:0 0 36px rgba(255,42,61,.35),inset 0 0 40px rgba(0,0,0,.6);background:rgba(14,2,4,.86)}
+.hm-shutter.is-err .hm-sc-head{background:rgba(255,42,61,.2);border-color:rgba(255,42,61,.5)}
+.hm-shutter.is-err .hm-sc-track{background:rgba(255,42,61,.18)}
+
+@media (max-width:520px){.hm-sc-srv{grid-template-columns:1fr}.hm-sc-log{height:6.6em}}
+.pj-lite .hm-sc-box{box-shadow:none}
