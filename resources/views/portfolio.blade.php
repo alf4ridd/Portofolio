@@ -9,12 +9,12 @@
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ url('/') }}">
 
-    {{-- Ikon tab browser (file: public/af-logo.svg) --}}
-    <link rel="icon" type="image/svg+xml" href="{{ asset('af-logo.svg') }}">
+    {{-- Ikon tab browser --}}
+    <link rel="icon" type="image/png" href="/images/pwa/icon-192.png">
 
     {{-- PWA --}}
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/pwa/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
 
     {{-- Open Graph (pratinjau saat link dibagikan) --}}
@@ -69,11 +69,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Code:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
     <script>
-  setTimeout(function () {
-    var r = document.documentElement;
-    if (!r.classList.contains('app-ok')) r.classList.add('app-failed');
-  }, 6000);
-</script>
+        setTimeout(function () {
+            var r = document.documentElement;
+            if (!r.classList.contains('app-ok')) r.classList.add('app-failed');
+        }, 6000);
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
