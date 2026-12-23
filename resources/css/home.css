@@ -1,0 +1,753 @@
+/* =====================================================
+   HOME — landing sinematik
+   Foto orang naik dari bawah, nama ditulis huruf per huruf di belakangnya,
+   nyala bersih setelah selesai, tombol TINJAU (zoom saat hover),
+   klik -> transisi shutter ke ABOUT.
+   Diimpor oleh resources/js/home.js
+   Warna mengikuti tema (--hx-g / --hx-rgb); semua gerak memakai transform/opacity.
+   ===================================================== */
+
+.hm {
+    scroll-margin-top: var(--hx-nav-h, 78px);   /* klik HOME / #home tepat ke posisi paling atas */
+    --hm-top: 76px;                         /* tinggi navbar */
+    --hm-bot: 64px;                         /* tinggi footer */
+    --hm-g: var(--hx-g, #00ff66);
+    --hm-rgb: var(--hx-rgb, 0, 255, 102);
+    --hm-dark: var(--hx-dark, 3, 10, 5);
+    --hm-ink: var(--hx-ink, #021208);
+
+    position: relative;
+    /* body sudah diberi padding atas/bawah (navbar & footer), jadi section = sisa layar */
+    height: calc(100vh - var(--hx-nav-h, 78px) - var(--hx-foot-h, 58px));
+    height: calc(100svh - var(--hx-nav-h, 78px) - var(--hx-foot-h, 58px));
+    min-height: 480px;
+    overflow: clip;
+    isolation: isolate;
+}
+
+/* Vinyet: menjaga tulisan tetap terbaca di atas video Matrix */
+.hm-vig {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 70% 60% at 50% 58%, rgba(0, 0, 0, .55), rgba(0, 0, 0, .15) 70%, transparent),
+        linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 30%, transparent 70%, rgba(0, 0, 0, .55));
+}
+
+/* ---------- Panggung (ukuran & posisi diisi home.js) ---------- */
+.hm-scene {
+    position: absolute;
+    left: 50%;
+    bottom: var(--hm-bot);
+    z-index: 1;
+    width: var(--sw, 100%);
+    height: var(--sh, 70%);
+    transform: translateX(-50%);
+}
+
+/* Zoom halus seluruh adegan (hover TINJAU) — poros di dasar supaya foto tetap menempel */
+.hm-zoom {
+    position: absolute;
+    inset: 0;
+    transform: scale(var(--z, 1));
+    transform-origin: 50% 100%;
+    transition: transform 1.1s cubic-bezier(.16, 1, .3, 1);
+}
+
+.hm-scene.is-zoom { --z: 1.07; }
+
+/* Paralaks mouse (variabel --mx/--my diisi JS, hanya di perangkat mouse) */
+.hm-par {
+    position: absolute;
+    inset: 0;
+}
+
+.hm-par-t { transform: translate3d(calc(var(--mx, 0) * -7px), calc(var(--my, 0) * -4px), 0); }
+.hm-par-p { transform: translate3d(calc(var(--mx, 0) * 12px), calc((var(--my, 0) + 1) * 5px), 0); }
+
+.hm .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- Cahaya belakang ---------- */
+.hm-back {
+    position: absolute;
+    left: calc(var(--pl, 0px) - var(--pw, 0px) * .18);
+    top: calc(var(--pt, 0px) - var(--ph, 0px) * .05);
+    width: calc(var(--pw, 0px) * 1.36);
+    height: calc(var(--ph, 0px) * 1.1);
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(closest-side, rgba(var(--hm-rgb), .34), rgba(var(--hm-rgb), .10) 55%, transparent 100%);
+    transition: opacity 1.4s ease;
+}
+
+.hm.hm-lit .hm-back {
+    opacity: 1;
+    animation: hm-breathe 5.5s ease-in-out 1.6s infinite;
+}
+
+@keyframes hm-breathe {
+    50% { opacity: .55; }
+}
+
+/* ---------- Tulisan nama ---------- */
+.hm-wordbox {
+    position: absolute;
+    white-space: nowrap;
+    line-height: 1.1;
+    font-family: 'Anton', 'Bebas Neue', Impact, 'Haettenschweiler', 'Arial Narrow Bold', sans-serif;
+    font-weight: 400;
+    font-size: 100px;                        /* diatur home.js agar pas lebar */
+    letter-spacing: 0;
+}
+
+.hm-wordbox > div {
+    display: flex;
+}
+
+.hm-word,
+.hm-glowtext,
+.hm-shine {
+    position: relative;
+}
+
+.hm-glowtext,
+.hm-shine {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+}
+
+.hm-wordbox span {
+    display: block;
+}
+
+/* Huruf: gradasi abu terang + butiran halus seperti poster */
+.hm-l {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .32 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+        linear-gradient(180deg, #f6f6f3 0%, #dcdcd8 52%, #c2c2bd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    clip-path: inset(-12% 100% -12% 0);
+    opacity: 0;
+}
+
+.hm.hm-go .hm-l {
+    animation: hm-write .46s cubic-bezier(.2, .75, .25, 1) both;
+    animation-delay: calc(var(--t0, .5s) + var(--i) * var(--step, .15s));
+}
+
+/* Ditulis: disapu dari kiri ke kanan, sedikit naik */
+@keyframes hm-write {
+    0%   { clip-path: inset(-12% 100% -12% 0); opacity: 0; transform: translate3d(0, .07em, 0); }
+    12%  { opacity: 1; }
+    100% { clip-path: inset(-12% -6% -12% 0); opacity: 1; transform: none; }
+}
+
+/* Kursor pengetik */
+.hm-caret {
+    position: absolute;
+    left: 0;
+    top: .13em;
+    width: max(3px, .045em);
+    height: .8em;
+    border-radius: 2px;
+    background: var(--hm-g);
+    box-shadow: 0 0 12px var(--hm-g), 0 0 28px rgba(var(--hm-rgb), .7);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Menyala: lapisan cahaya berwarna tema di belakang huruf */
+.hm-glowtext {
+    color: rgba(var(--hm-rgb), .95);
+    filter: blur(calc(var(--fs, 100px) * .07));
+    opacity: 0;
+}
+
+.hm.hm-lit .hm-glowtext {
+    animation: hm-lightup 2.8s ease-out both;
+}
+
+@keyframes hm-lightup {
+    0%   { opacity: 0; }
+    22%  { opacity: .95; }
+    100% { opacity: .38; }
+}
+
+/* Kilau menyapu huruf satu kali */
+.hm-shine {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .98) 47%, rgba(var(--hm-rgb), .85) 53%, transparent 62%) 135% 0 / 280% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    opacity: 0;
+}
+
+.hm.hm-lit .hm-shine {
+    animation: hm-shine 1.35s cubic-bezier(.4, 0, .2, 1) both;
+}
+
+@keyframes hm-shine {
+    0%   { opacity: 1; background-position: 135% 0; }
+    100% { opacity: 1; background-position: -35% 0; }
+}
+
+/* ---------- Foto orang ---------- */
+.hm-pclip {
+    position: absolute;
+    inset: 0;
+    /* potong hanya di dasar: foto muncul dari balik tepi bawah, rambut tidak terpotong */
+    clip-path: inset(-150% -80% 0 -80%);
+}
+
+.hm-person {
+    position: absolute;
+    left: var(--pl, 0);
+    top: var(--pt, 0);
+    width: var(--pw, 50%);
+    height: var(--ph, 80%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hm-person img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.hm.hm-go .hm-person {
+    animation: hm-rise 1.5s cubic-bezier(.16, 1, .3, 1) both;
+    will-change: transform, opacity;
+}
+
+.hm.hm-done .hm-person { will-change: auto; }
+
+@keyframes hm-rise {
+    0%   { opacity: 0; transform: translate3d(0, 34%, 0) scale(1.035); }
+    35%  { opacity: 1; }
+    100% { opacity: 1; transform: none; }
+}
+
+/* ---------- Presented By ---------- */
+.hm-credit {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 1.1em;
+    color: #fff;
+    font-family: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .8s ease;
+    pointer-events: none;
+}
+
+.hm-credit b { font-weight: 600; color: var(--hm-g); }
+
+.hm-cl {
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, .85);
+    transform: scaleX(0);
+    transition: transform 1.1s cubic-bezier(.16, 1, .3, 1);
+}
+
+.hm-cl-l { transform-origin: 100% 50%; }
+.hm-cl-r { transform-origin: 0 50%; }
+
+.hm.hm-credit-on .hm-credit { opacity: 1; }
+.hm.hm-credit-on .hm-cl { transform: scaleX(1); }
+
+/* ---------- Tombol TINJAU ---------- */
+.hm-cta {
+    position: absolute;
+    left: 50%;
+    bottom: var(--cb, 20px);
+    z-index: 5;
+    transform: translateX(-50%);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hm.hm-cta-on .hm-cta {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.hm-cta-in {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 50px;
+    padding: 6px 8px 6px 26px;
+    color: var(--hm-g);
+    font: 700 .82rem var(--hx-mono, 'JetBrains Mono', monospace);
+    letter-spacing: .34em;
+    background: rgba(var(--hm-dark), .62);
+    border: 1.5px solid var(--hm-g);
+    border-radius: 999px;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 22px rgba(var(--hm-rgb), .35), inset 0 0 18px rgba(var(--hm-rgb), .1);
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(.9);
+    transition: transform .55s cubic-bezier(.16, 1, .3, 1), background .35s, color .35s, box-shadow .35s;
+}
+
+.hm.hm-cta-on .hm-cta-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity .7s ease, transform .9s cubic-bezier(.16, 1, .3, 1), background .35s, color .35s, box-shadow .35s;
+}
+
+/* Cincin denyut */
+.hm-cta-in::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border: 1.5px solid var(--hm-g);
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hm.hm-cta-on .hm-cta-in::after {
+    animation: hm-ping 2.6s ease-out 1s infinite;
+}
+
+@keyframes hm-ping {
+    0%        { opacity: .65; transform: scale(.94); }
+    70%, 100% { opacity: 0;   transform: scale(1.18, 1.5); }
+}
+
+.hm-cta-ic {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    color: var(--hm-ink);
+    background: var(--hm-g);
+    border-radius: 50%;
+    box-shadow: 0 0 16px rgba(var(--hm-rgb), .7);
+}
+
+.hm-cta-ic svg { transition: transform .5s cubic-bezier(.16, 1, .3, 1); }
+
+/* Hover / fokus: tombol membesar, nyala penuh */
+.hm.hm-cta-on .hm-cta:hover .hm-cta-in,
+.hm.hm-cta-on .hm-cta:focus-visible .hm-cta-in {
+    transform: scale(1.14);
+    color: var(--hm-ink);
+    background: var(--hm-g);
+    box-shadow: 0 0 38px var(--hm-g), 0 0 80px rgba(var(--hm-rgb), .45);
+}
+
+.hm-cta:hover .hm-cta-ic,
+.hm-cta:focus-visible .hm-cta-ic {
+    color: var(--hm-g);
+    background: var(--hm-ink);
+    box-shadow: none;
+}
+
+.hm-cta:hover .hm-cta-ic svg,
+.hm-cta:focus-visible .hm-cta-ic svg { transform: rotate(90deg); }
+
+.hm-cta:focus-visible { outline: none; }
+
+.hm.hm-cta-on .hm-cta:active .hm-cta-in { transform: scale(1.06); }
+
+/* ---------- Keluar dari landing (saat TINJAU diklik) ---------- */
+.hm.is-leaving .hm-zoom {
+    --z: 1.4;                                /* zoom-in tajam saat TINJAU diklik */
+    opacity: 0;
+    transition: transform 1s cubic-bezier(.7, 0, .2, 1), opacity .55s ease .3s;
+}
+
+.hm.is-leaving .hm-credit,
+.hm.is-leaving .hm-cta {
+    opacity: 0;
+    transition: opacity .35s ease;
+    pointer-events: none;
+}
+
+/* ---------- Shutter ---------- */
+.hm-shutter {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    display: none;
+    pointer-events: none;
+}
+
+.hm-shutter.is-on {
+    display: flex;
+    pointer-events: auto;
+}
+
+.hm-shutter i {
+    position: relative;
+    flex: 1;
+    background: linear-gradient(180deg, #02070a, rgb(var(--hx-dark, 3, 10, 5)) 60%, #000);
+    border-left: 1px solid rgba(var(--hx-rgb, 0, 255, 102), .22);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+    will-change: transform;
+}
+
+/* garis neon di tepi atas panel */
+.hm-shutter i::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: var(--hx-g, #00ff66);
+    box-shadow: 0 0 18px var(--hx-g, #00ff66), 0 0 40px rgba(var(--hx-rgb, 0, 255, 102), .6);
+}
+
+.hm-shutter.is-in i {
+    transform: scaleY(1);
+    transform-origin: 50% 100%;
+    transition: transform .56s cubic-bezier(.76, 0, .24, 1) calc(var(--k) * 48ms);
+}
+
+.hm-shutter.is-out i {
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    transition: transform .56s cubic-bezier(.76, 0, .24, 1) calc((6 - var(--k)) * 48ms);
+}
+
+/* Pemindaian palsu: tampak seperti error, padahal hanya memuat */
+.hm-sc {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .25s ease;
+}
+
+.hm-shutter.is-term .hm-sc { opacity: 1; visibility: visible; }
+
+.hm-sc::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 3px);
+}
+
+.hm-sc::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: radial-gradient(ellipse at center, rgba(255, 30, 50, .28), rgba(255, 30, 50, .08) 60%, transparent 90%);
+}
+
+.hm-sc-scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--hx-g, #00ff66);
+    box-shadow: 0 0 22px 6px rgba(var(--hx-rgb, 0, 255, 102), .55);
+    animation: hm-scan 1.25s linear infinite;
+}
+
+@keyframes hm-scan {
+    from { transform: translate3d(0, -10px, 0); }
+    to   { transform: translate3d(0, 100vh, 0); }
+}
+
+.hm-sc-box {
+    position: relative;
+    width: min(460px, 86vw);
+    font-family: var(--hx-mono, 'JetBrains Mono', monospace);
+    color: var(--hx-g, #00ff66);
+}
+
+.hm-sc-t {
+    min-height: 1.5em;
+    font-weight: 700;
+    font-size: clamp(.78rem, 2.6vw, 1rem);
+    letter-spacing: .14em;
+    white-space: nowrap;
+    text-shadow: 0 0 12px rgba(var(--hx-rgb, 0, 255, 102), .7);
+}
+
+.hm-sc-track {
+    height: 5px;
+    margin: 14px 0 10px;
+    background: rgba(var(--hx-rgb, 0, 255, 102), .2);
+    overflow: hidden;
+}
+
+.hm-sc-track b {
+    display: block;
+    height: 100%;
+    background: var(--hx-g, #00ff66);
+    box-shadow: 0 0 14px var(--hx-g, #00ff66);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+}
+
+.hm-sc-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: .68rem;
+    letter-spacing: .22em;
+    opacity: .85;
+}
+
+/* ERROR: merah, bergetar, RGB terpisah */
+.hm-shutter.is-err .hm-sc-box { color: #ff2a3d; animation: hm-shake .22s steps(2) infinite; }
+.hm-shutter.is-err .hm-sc-t { text-shadow: 2px 0 rgba(0, 255, 255, .8), -2px 0 rgba(255, 0, 60, .9); }
+.hm-shutter.is-err .hm-sc-track { background: rgba(255, 42, 61, .22); }
+.hm-shutter.is-err .hm-sc-track b { background: #ff2a3d; box-shadow: 0 0 14px #ff2a3d; }
+.hm-shutter.is-err .hm-sc-scan { background: #ff2a3d; box-shadow: 0 0 22px 6px rgba(255, 42, 61, .6); animation-duration: .5s; }
+.hm-shutter.is-err .hm-sc::after { opacity: 1; animation: hm-flick .16s steps(2) infinite; }
+
+@keyframes hm-shake {
+    0%   { transform: translate3d(-4px, 1px, 0); clip-path: inset(0 0 55% 0); }
+    50%  { transform: translate3d(5px, -1px, 0); clip-path: inset(40% 0 0 0); }
+    100% { transform: translate3d(-2px, 0, 0);  clip-path: none; }
+}
+
+@keyframes hm-flick { 50% { opacity: .35; } }
+
+/* Banjir peringatan sistem di seluruh layar */
+.hm-pop {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.hm-pop.is-clear { opacity: 0; transition: opacity .25s ease; }
+
+.hm-w {
+    position: absolute;
+    width: min(270px, 72vw);
+    background: #0b0b0e;
+    border: 1px solid #ff2a3d;
+    box-shadow: 0 0 20px rgba(255, 42, 61, .55), 8px 8px 0 rgba(0, 0, 0, .45);
+    font: 600 .68rem/1.5 var(--hx-mono, 'JetBrains Mono', monospace);
+    color: #ffd7db;
+    animation: hm-wpop .2s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+
+.hm-w-h {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 8px;
+    background: #ff2a3d;
+    color: #fff;
+    letter-spacing: .12em;
+}
+
+.hm-w-b { padding: 10px 10px 8px; letter-spacing: .04em; }
+
+.hm-w-ok {
+    display: block;
+    width: max-content;
+    margin: 0 10px 10px auto;
+    padding: 3px 16px;
+    color: #ff2a3d;
+    border: 1px solid #ff2a3d;
+    letter-spacing: .12em;
+}
+
+.hm-w.is-warn { border-color: #ffb300; box-shadow: 0 0 20px rgba(255, 179, 0, .5), 8px 8px 0 rgba(0, 0, 0, .45); color: #ffefc2; }
+.hm-w.is-warn .hm-w-h { background: #ffb300; color: #1a1000; }
+.hm-w.is-warn .hm-w-ok { color: #ffb300; border-color: #ffb300; }
+
+@keyframes hm-wpop {
+    from { opacity: 0; transform: scale(.55); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* Banner besar */
+.hm-alert {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 12%;
+    z-index: 4;
+    text-align: center;
+    font: 900 clamp(1.6rem, 7vw, 4.6rem) var(--hx-font, 'Orbitron', sans-serif);
+    letter-spacing: .08em;
+    color: #ff2a3d;
+    text-shadow: 3px 0 rgba(0, 255, 255, .7), -3px 0 rgba(255, 0, 60, .9), 0 0 36px rgba(255, 42, 61, .8);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hm-shutter.is-err .hm-alert { opacity: 1; animation: hm-flick .22s steps(2) infinite; }
+.hm-shutter.is-err { animation: hm-shake-all .26s steps(2) infinite; }
+
+@keyframes hm-shake-all {
+    0%   { transform: translate3d(-3px, 1px, 0); }
+    50%  { transform: translate3d(4px, -2px, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+}
+
+/* AKSES DITERIMA */
+.hm-shutter.is-ok .hm-sc-t { color: #fff; text-shadow: 0 0 18px var(--hx-g, #00ff66), 0 0 40px rgba(var(--hx-rgb, 0, 255, 102), .6); }
+
+/* Gangguan layar sesaat saat TINJAU diklik */
+.hm.is-glitch .hm-par-t { animation: hm-gl-a .5s steps(1) 1; }
+.hm.is-glitch .hm-pclip { animation: hm-gl-b .5s steps(1) 1; }
+
+@keyframes hm-gl-a {
+    0%, 100% { filter: none; transform: none; }
+    15% { filter: hue-rotate(90deg) saturate(2.2); transform: translate3d(-12px, 0, 0) skewX(6deg); }
+    35% { filter: none; transform: translate3d(9px, 0, 0); }
+    55% { filter: hue-rotate(-70deg) saturate(2.5); transform: translate3d(-6px, 3px, 0) skewX(-5deg); }
+    75% { filter: none; transform: translate3d(4px, 0, 0); }
+}
+
+@keyframes hm-gl-b {
+    0%, 100% { filter: none; transform: none; }
+    20% { filter: contrast(1.6) hue-rotate(40deg); transform: translate3d(8px, 0, 0); }
+    45% { filter: none; transform: translate3d(-10px, 0, 0); }
+    70% { filter: contrast(1.8) hue-rotate(-40deg); transform: translate3d(6px, 0, 0); }
+}
+
+/* ---------- Tiba di ABOUT ---------- */
+/* Halaman 1 = landing, halaman 2 = ABOUT dst. */
+html.hm-land,
+html.hm-land body { overflow: hidden; }          /* landing berdiri sendiri: tidak bisa di-scroll */
+/* Landing = hanya foto di latar hitam. Video Matrix hijau + efeknya baru menyala saat TINJAU ditekan. */
+.background-video,
+.video-overlay,
+.fx-grid,
+.fx-hud,
+.fx-vignette { transition: opacity .9s ease; }
+
+html.hm-land:not(.hm-green) .background-video,
+html.hm-land:not(.hm-green) .video-overlay,
+html.hm-land:not(.hm-green) .fx-grid,
+html.hm-land:not(.hm-green) .fx-scan,
+html.hm-land:not(.hm-green) .fx-hud,
+html.hm-land:not(.hm-green) .fx-vignette { opacity: 0 !important; }
+
+html.hm-entered .hm { display: none; }          /* setelah masuk, landing disembunyikan */
+html.hm-entered #about { padding-top: 4rem; }
+
+#about.hm-arrive {
+    animation: hm-arrive 1.1s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+@keyframes hm-arrive {
+    0%   { opacity: 0; transform: scale(1.14); filter: blur(6px); }   /* zoom-out saat ABOUT muncul */
+    100% { opacity: 1; transform: none; filter: none; }
+}
+
+/* ---------- Mode ringan (HP lemah) ---------- */
+.pj-lite .hm-vig,
+.pj-lite .hm-cta-in {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.pj-lite .hm-shine,
+.pj-lite .hm-cta-in::after { display: none; }
+
+.pj-lite .hm-glowtext { filter: blur(10px); }
+.pj-lite .hm-back { animation: none !important; }
+.pj-lite .hm-shutter i:nth-child(n + 5) { display: none; }
+.pj-lite .hm-shutter.is-in i  { transition-duration: .4s;  transition-delay: calc(var(--k) * 40ms); }
+.pj-lite .hm-shutter.is-out i { transition-duration: .4s;  transition-delay: calc((3 - var(--k)) * 40ms); }
+.pj-lite .hm-zoom { transition-duration: .7s; }
+.pj-lite .hm-sc::before { display: none; }
+.pj-lite .hm-shutter.is-err { animation: none; }
+.pj-lite .hm.is-glitch .hm-par-t,
+.pj-lite .hm.is-glitch .hm-pclip { animation: none; }
+
+/* ---------- JS gagal / tidak jalan: tampilkan hasil akhir ---------- */
+.app-failed .hm-person { opacity: 1; }
+.app-failed .hm-l { opacity: 1; clip-path: none; }
+.app-failed .hm-credit,
+.app-failed .hm-cta,
+.app-failed .hm-cta-in { opacity: 1; transform: none; pointer-events: auto; }
+.app-failed .hm-cta { transform: translateX(-50%); }
+.app-failed .hm-cl { transform: scaleX(1); }
+
+/* Pengaman: bila animasi tidak pernah dimulai (JS error), semuanya muncul sendiri setelah 14 detik */
+.hm:not(.hm-go) .hm-l,
+.hm:not(.hm-go) .hm-person,
+.hm:not(.hm-go) .hm-credit { animation: hm-fs 1ms linear 14s both; }
+.hm:not(.hm-go) .hm-cta { animation: hm-fs-cta 1ms linear 14s both; }
+.hm:not(.hm-go) .hm-cta-in { animation: hm-fs-in 1ms linear 14s both; }
+.hm:not(.hm-go) .hm-cl { animation: hm-fs-cl 1ms linear 14s both; }
+
+@keyframes hm-fs { to { opacity: 1; clip-path: none; } }
+@keyframes hm-fs-cta { to { opacity: 1; pointer-events: auto; } }
+@keyframes hm-fs-in { to { opacity: 1; transform: none; } }
+@keyframes hm-fs-cl { to { transform: scaleX(1); } }
+
+/* ---------- Reduce motion: langsung hasil akhir ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .hm .hm-l,
+    .hm .hm-person,
+    .hm .hm-glowtext,
+    .hm .hm-shine,
+    .hm .hm-back,
+    .hm .hm-cta-in::after {
+        animation: none !important;
+    }
+
+    .hm .hm-l { opacity: 1; clip-path: none; }
+    .hm .hm-person { opacity: 1; }
+    .hm .hm-glowtext { opacity: .35; }
+    .hm .hm-back { opacity: 1; }
+    .hm-zoom,
+    .hm-cl,
+    .hm-cta-in { transition-duration: .01s !important; }
+    #about.hm-arrive { animation: none; }
+}
+
+/* ---------- Layar kecil ---------- */
+@media (max-width: 640px) {
+    .hm { --hm-top: 68px; --hm-bot: 58px; }
+    .hm-cta-in { min-height: 48px; padding-left: 22px; font-size: .76rem; letter-spacing: .28em; }
+    .hm-cta-ic { width: 36px; height: 36px; }
+    .hm-shutter-t { font-size: .7rem; letter-spacing: .28em; }
+}

@@ -1,0 +1,132 @@
+/* =====================================================
+   HOME ANIM
+   - intro awal dimatikan
+   - ALFARID putih: diketik halus, lalu clean up
+   - TINJAU: kamera zoom lurus di tengah
+   ===================================================== */
+
+#intro { display: none !important; }
+
+/* ---------- nama ---------- */
+#home #hm-wordbox {
+  width: max-content !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  animation: none !important;
+  clip-path: none !important;
+  filter: none !important;
+}
+
+#home #hm-wordbox::before,
+#home #hm-wordbox::after { content: none !important; }
+
+#home #hm-wordbox .hma-word {
+  display: inline-block;
+  width: max-content;
+  white-space: nowrap;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+#home #hm-wordbox .hma-l {
+  display: inline-block;
+  position: relative;
+  color: #8a8a8a;
+  opacity: 0;
+  transition: opacity .7s cubic-bezier(.33, 1, .68, 1), color .9s cubic-bezier(.37, 0, .63, 1);
+}
+#home #hm-wordbox .hma-l.is-on { opacity: 1; }
+
+/* clean up: putih terang, menyusul dari kiri ke kanan */
+#home #hm-wordbox.is-clean .hma-l {
+  color: #fff;
+  transition-delay: calc(var(--i, 0) * .07s);
+}
+
+/* sapuan cahaya lembut */
+.hma-sweep {
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  left: 0;
+  width: 16%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35), transparent);
+  opacity: 0;
+}
+#hm-wordbox.is-clean .hma-sweep { animation: hma-sweep 1.3s cubic-bezier(.45, 0, .55, 1) both; }
+
+@keyframes hma-sweep {
+  0%   { translate: 0 0;    opacity: 0; }
+  25%  { opacity: 1; }
+  75%  { opacity: 1; }
+  100% { translate: 525% 0; opacity: 0; }
+}
+
+#home.hma .hma-ghost { visibility: hidden !important; }
+#home.hma #hm-caret { display: none !important; }
+
+/* ---------- kamera: seluruh landing di-zoom, sumbu tepat di tengah ----------
+   Yang di-zoom section-nya, bukan isinya, jadi tidak bergeser ke samping. */
+#home.hma {
+  transform-origin: 50% 100%;
+  scale: 1;
+  transition: scale 1.2s cubic-bezier(.33, 1, .68, 1);
+}
+#home.hma.hm-focus { scale: 1.12; }
+
+#home.hma::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% calc(100% - 45px),
+    transparent 0, transparent 130px, rgba(0, 0, 0, .62) 420px);
+  opacity: 0;
+  transition: opacity 1.2s cubic-bezier(.33, 1, .68, 1);
+}
+#home.hma.hm-focus::after { opacity: 1; }
+
+/* ---------- reduce motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #home.hma { scale: 1 !important; transition: none; }
+  #home #hm-wordbox .hma-l { transition: none; }
+  .hma-sweep { display: none; }
+}
+
+/* =====================================================
+   LATAR GELAP BERGERAK
+   Hanya menggerakkan transform, jadi ringan untuk HP.
+   ===================================================== */
+#home.hma { isolation: isolate; background: #060708 !important; }
+#home.hma::before { display: none !important; }
+#home.hma #hm-scene { z-index: 1; background: transparent !important; }
+#home.hma #hm-scene::before,
+#home.hma #hm-scene::after { display: none !important; }
+
+canvas.hma-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* butiran film */
+.hma-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- HP & iPad tegak ---------- */
+#home.hma-portrait #hm-scene img { max-width: none; }
+#home.hma-portrait #hm-credit { z-index: 5; white-space: nowrap; text-shadow: 0 1px 4px #000, 0 0 12px #000; }
+#home.hma-portrait.hm-focus { scale: 1.06; }

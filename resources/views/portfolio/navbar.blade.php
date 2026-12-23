@@ -12,7 +12,7 @@
 <div id="hx-backdrop" class="hx-backdrop" aria-hidden="true"></div>
 
 <header id="hx-nav" class="hx-nav">
-    <a href="#about" class="hx-brand" aria-label="Alfarid Fefrian — kembali ke atas">
+    <a href="#home" class="hx-brand" aria-label="Alfarid Fefrian — kembali ke atas">
         <span class="hx-logo"><span>&lt;AF /&gt;</span></span>
     </a>
 

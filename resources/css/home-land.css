@@ -1,0 +1,81 @@
+/* =====================================================
+   HOME — LANDING POLOS
+   Selama landing aktif (html.hm-land), yang tampil hanya foto,
+   tulisan ALFARID, dan tombol TINJAU di atas latar hitam.
+   Navbar atas, footer bawah, bingkai HUD, dan teks HUD disembunyikan.
+   Begitu TINJAU ditekan dan halaman 2 dimulai (html.hm-entered),
+   semuanya muncul lagi seperti biasa.
+
+   Diimpor oleh resources/js/home.js (setelah home.css).
+   ===================================================== */
+
+/* Sembunyikan navbar, panel hamburger, footer, bingkai HUD, dan teks HUD */
+html.hm-land .hx-nav,
+html.hm-land .hx-menu,
+html.hm-land .hx-backdrop,
+html.hm-land .hx-footer,
+html.hm-land .hx-frame,
+html.hm-land .fx-hud {
+    display: none !important;
+}
+
+/* Tanpa navbar & footer, body tidak perlu ruang cadangan di atas dan bawah */
+html.hm-land body {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+/* Landing memenuhi seluruh layar */
+html.hm-land #home {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-height: none;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+/* =====================================================
+   LAYAR TEGAK (HP & iPad berdiri)
+   !important dipakai untuk mengalahkan ukuran inline dari home.js.
+   Laptop, PC, dan iPad mendatar tetap memakai poster 16:9 dari home.js.
+   ===================================================== */
+@media (max-aspect-ratio: 9/10) {
+    html #home .hm-scene {
+        --apw: min(150vw, 72vh);              /* lebar foto */
+        --aph: calc(var(--apw) * .8905);      /* rasio foto 821 / 922 */
+        --sw: 100% !important;
+        --sh: 100% !important;
+        --pw: var(--apw) !important;
+        --ph: calc(var(--aph) + 2px) !important;
+        --pl: calc((100% - var(--apw)) / 2) !important;
+        --pt: calc(100% - var(--aph)) !important;
+        bottom: 0 !important;
+    }
+
+    @supports (height: 100dvh) {
+        html #home .hm-scene { --apw: min(150vw, 72dvh); }
+    }
+
+    /* nama: di belakang kepala, ditinggikan ala poster (lebarnya sudah diatur home.js) */
+    html #home .hm-wordbox {
+        top: calc(100% - var(--aph) * .97 - .55em) !important;
+        transform-origin: 0 .55em !important;
+        transform: scaleY(1.5) !important;
+    }
+
+    html #home .hm-credit {
+        left: 8% !important;
+        width: 84% !important;
+        top: calc(100% - 124px) !important;
+        font-size: clamp(12px, 3.4vw, 18px) !important;
+        text-shadow: 0 1px 8px #000;
+    }
+}
+
+/* HP dimiringkan: layar pendek */
+@media (orientation: landscape) and (max-height: 500px) {
+    html #home .hm-cta-in { min-height: 40px; }
+    html #home .hm-cta-ic { width: 30px; height: 30px; }
+}

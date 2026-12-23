@@ -1,0 +1,61 @@
+/* Latar foto landing: satu gambar untuk semua ukuran layar */
+.hmbg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #050606;
+}
+.hmbg i {
+  position: absolute;
+  inset: 0;
+  background: var(--bg) center / cover no-repeat;
+}
+
+/* HP & iPad tegak: foto memenuhi layar */
+.hmbg-fill { display: none; }
+
+/* Laptop & iPad mendatar: foto tegak di tengah, sisinya diisi versi buram */
+@media (min-aspect-ratio: 1/1) {
+  .hmbg .hmbg-fill {
+    display: block;
+    inset: -8%;
+    filter: blur(8px) brightness(.7);
+  }
+  .hmbg .hmbg-main {
+    left: 50%;
+    right: auto;
+    height: 100%;
+    aspect-ratio: var(--ratio);
+    min-width: 62%;
+    max-width: 100%;
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  }
+}
+
+/* digelapkan supaya ALFARID dan foto tetap menonjol */
+.hmbg .hmbg-shade {
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(3, 5, 5, .05), rgba(3, 5, 5, .5) 90%),
+    linear-gradient(rgba(3, 5, 5, .1), transparent 50%, rgba(3, 5, 5, .5));
+}
+
+/* asap, sorot lampu, dan debu cahaya tetap bergerak di atas foto */
+#home.has-bg .hma-bg {
+  mix-blend-mode: screen;
+  opacity: .35;
+}
+
+/* HP mode ringan: tanpa blur */
+.pj-lite .hmbg .hmbg-fill { filter: brightness(.5); }
+
+/* hujan koran */
+.hmkr {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

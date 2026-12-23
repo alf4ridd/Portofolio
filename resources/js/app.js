@@ -2,6 +2,9 @@ import './perf.js';   // Mode ringan untuk HP (harus paling atas)
 import './logo.js';   // Logo emblem <AF /> di navbar
 import './theme.js';  // Pengaturan tema Crimson Red dan Matrix Green
 import './project-flip.js';  // Kartu project berputar 3D dengan QR code di belakang
+import './home.js';  // Landing #home: foto naik, nama ditulis, tombol TINJAU
+import './home-anim.js';  // Animasi huruf ALFARID dan zoom TINJAU
+import './home-bg.js';  // Latar foto landing
 import { t } from './lang.js';
 
 /* Efek tambahan dimuat terpisah */
@@ -37,133 +40,12 @@ if (video) {
 }
 
 /* ==========================================================
-   CINEMATIC INTRO + LOADING
+   INTRO AWAL DIHAPUS
+   Elemen #intro dibuang langsung agar landing tampil seketika.
 ========================================================== */
 
-const intro = $('#intro');
-
-if (!intro) {
-    root.classList.remove('intro-pending');
-} else {
-    const term = $('#in-term');
-    const bar = $('#in-bar');
-    const pct = $('#in-pct');
-
-    const MIN = 3700;
-    const CAP = 4800;
-
-    const start = performance.now();
-
-    let done = false;
-    let raf = 0;
-    const timers = [];
-
-    let videoReady = !video || video.readyState >= 3;
-
-    video?.addEventListener('canplay', () => {
-        videoReady = true;
-    }, { once: true });
-
-    try {
-        sessionStorage.setItem('af-intro', '1');
-    } catch {}
-
-    const T = (fn, ms) => timers.push(setTimeout(fn, ms));
-
-    const sleep = (ms) => new Promise((resolve) => T(resolve, ms));
-
-    const add = (className) => intro.classList.add(className);
-
-    const typeTerm = async () => {
-        if (!term) return;
-
-        const lines = [
-            'INITIALIZING SYSTEM...',
-            'LOADING DIGITAL EXPERIENCE...',
-            'ESTABLISHING CONNECTION...',
-            'SYSTEM READY.'
-        ].map(t);
-
-        for (let k = 0; k < lines.length; k++) {
-            term.querySelector('.cur')?.classList.remove('cur');
-
-            const row = document.createElement('div');
-
-            row.className = 'cur' + (
-                k === lines.length - 1 ? ' ok' : ''
-            );
-
-            term.appendChild(row);
-
-            const txt = '> ' + lines[k];
-
-            for (let i = 1; i <= txt.length; i++) {
-                row.textContent = txt.slice(0, i);
-                await sleep(12);
-            }
-
-            await sleep(150);
-        }
-    };
-
-    const finish = () => {
-        if (done) return;
-
-        done = true;
-
-        timers.forEach(clearTimeout);
-        cancelAnimationFrame(raf);
-
-        if (bar) bar.style.transform = 'scaleX(1)';
-        if (pct) pct.textContent = '100%';
-
-        add('is-open');
-
-        setTimeout(() => {
-            root.classList.remove('intro-pending');
-        }, 350);
-
-        setTimeout(() => intro.remove(), 1300);
-    };
-
-    const frame = (now) => {
-        const elapsed = now - start;
-
-        let progress = Math.min(elapsed / MIN, 1);
-
-        if (!videoReady && elapsed < CAP) {
-            progress = Math.min(progress, 0.96);
-        }
-
-        if (bar) {
-            bar.style.transform = `scaleX(${progress})`;
-        }
-
-        if (pct) {
-            pct.textContent = Math.round(progress * 100) + '%';
-        }
-
-        if (elapsed >= MIN && (videoReady || elapsed >= CAP)) {
-            return finish();
-        }
-
-        raf = requestAnimationFrame(frame);
-    };
-
-    raf = requestAnimationFrame(frame);
-
-    T(() => add('is-lines'), 150);
-    T(typeTerm, 350);
-    T(() => add('is-logo'), 2150);
-    T(() => add('is-scan'), 2450);
-    T(() => add('is-name'), 2800);
-
-    $('#in-skip')?.addEventListener('click', finish);
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') finish();
-    });
-}
+$('#intro')?.remove();
+root.classList.remove('intro-pending');
 
 /* ==========================================================
    MENU MOBILE LAMA
@@ -336,7 +218,7 @@ if ('IntersectionObserver' in window) {
    AUTO STAGGER REVEAL
 ========================================================== */
 
-$$('main section[id]').forEach((section) => {
+$$('main section[id]:not(#home)').forEach((section) => {
     let i = 0;
 
     $$('h2, .glass, form', section).forEach((element) => {

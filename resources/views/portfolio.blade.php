@@ -35,7 +35,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Code:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
     <script>
   setTimeout(function () {
     var r = document.documentElement;
@@ -55,8 +55,9 @@
 
     @include('portfolio.navbar')
 
-    {{-- Section HOME/hero dihapus. pt-16 memberi ruang di bawah navbar untuk ABOUT; hapus kalau terlalu renggang --}}
-    <main class="relative z-10 pt-16">
+    <main class="relative z-10">
+        {{-- HOME: foto muncul dari bawah, nama ditulis huruf per huruf, tombol TINJAU --}}
+        @include('portfolio.home')
         @include('portfolio.about')
         @include('portfolio.skills')
         @include('portfolio.projects')
