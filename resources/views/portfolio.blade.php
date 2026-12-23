@@ -12,6 +12,11 @@
     {{-- Ikon tab browser (file: public/af-logo.svg) --}}
     <link rel="icon" type="image/svg+xml" href="{{ asset('af-logo.svg') }}">
 
+    {{-- PWA --}}
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <meta name="mobile-web-app-capable" content="yes">
+
     {{-- Open Graph (pratinjau saat link dibagikan) --}}
     <meta property="og:type" content="website">
     <meta property="og:title" content="Alfarid Fefrian | Web Developer">
@@ -89,5 +94,6 @@
     </main>
 
     @include('portfolio.footer')
+    <script src="/pwa-register.js" defer></script>
 </body>
 </html>

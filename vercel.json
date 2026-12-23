@@ -6,7 +6,7 @@
   },
   "routes": [
     {
-      "src": "/(.*\\.(?:css|js|map|json|txt|xml|jpg|jpeg|png|gif|svg|ico|webp|avif|mp4|webm|woff|woff2|ttf))$",
+      "src": "/(.*\\.(?:css|js|map|json|webmanifest|txt|xml|jpg|jpeg|png|gif|svg|ico|webp|avif|mp4|webm|woff|woff2|ttf))$",
       "dest": "/$1"
     },
     { "src": "/(.*)", "dest": "/api/index.php" }
