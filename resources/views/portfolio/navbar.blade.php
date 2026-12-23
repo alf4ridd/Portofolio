@@ -80,17 +80,6 @@
 
         <div class="hx-menu-div" aria-hidden="true"></div>
 
-        {{-- SFX control --}}
-        <div class="hx-menu-sfx">
-            <span class="hx-menu-sfx-l">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
-                SFX CONTROL
-            </span>
-            <button id="hx-sound-m" class="hx-sw" type="button" role="switch" aria-checked="false" aria-label="SFX control">
-                <span class="hx-sw-t">OFF</span><i></i>
-            </button>
-        </div>
-
         {{-- Status sistem --}}
         <div class="hx-menu-status">
             <div class="hx-menu-status-t"><i></i>SYSTEM ONLINE</div>

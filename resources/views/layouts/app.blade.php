@@ -256,8 +256,7 @@
             </div>
 
             <div class="hx-footer-copy">
-                &copy; {{ date('Y') }} Alfarid Fefrian.
-                All rights reserved.
+                &copy; {{ date('Y') }}
             </div>
 
             <a href="#home" class="hx-top" aria-label="Back to top">
