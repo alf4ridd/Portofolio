@@ -115,5 +115,8 @@
 
     {{-- Zoom saat tombol TINJAU ditekan --}}
     @include('portfolio.tinjau-zoom')
+
+    {{-- Jejak kode pada kursor + posisi tombol di HP --}}
+    @include('portfolio.efek-kursor')
 </body>
 </html>
