@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
 
-    {{-- Mode ringan: otomatis untuk HP lemah, atau paksa dengan ?lite=1 --}}
+    {{-- Mode ringan: semua HP/tablet, atau paksa dengan ?lite=1 --}}
     <script>
         (function () {
-            var c = navigator.connection || {};
-            var lemah = (navigator.deviceMemory || 8) <= 3 || c.saveData ||
-                /2g|3g/.test(c.effectiveType || '') || location.search.indexOf('lite=1') > -1;
-            if (lemah) document.documentElement.classList.add('lite', 'boot-timeout');
+            var hp = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+                     window.matchMedia('(pointer: coarse)').matches;
+            if (hp || location.search.indexOf('lite=1') > -1) {
+                document.documentElement.classList.add('lite', 'pj-lite', 'boot-timeout');
+            }
         })();
     </script>
 
@@ -37,7 +38,7 @@
 
     <title>Alfarid Fefrian | Web Developer</title>
 
-    {{-- Terapkan tema tersimpan sebelum halaman tampil (mencegah kedip warna) --}}
+    {{-- Terapkan tema tersimpan sebelum halaman tampil --}}
     <script>
         (function () {
             var t = 'red';
@@ -49,7 +50,7 @@
         })();
     </script>
 
-    {{-- Layar penutup: menutup halaman sampai landing siap (home.js menambahkan class hm-land) --}}
+    {{-- Layar penutup (hanya untuk laptop/PC) --}}
     <style id="boot-cover">
         html:not(.hm-land):not(.hm-entered):not(.boot-timeout) { overflow: hidden; }
         html:not(.hm-land):not(.hm-entered):not(.boot-timeout) body::before {
@@ -75,13 +76,13 @@
         html.lite * { backdrop-filter: none !important; }
     </style>
     <script>
-        /* Pengaman: buka penutup paling lama setelah 4 detik */
         setTimeout(function () { document.documentElement.classList.add('boot-timeout'); }, 4000);
     </script>
 
+    {{-- Font dimuat tanpa menahan tampilan --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Code:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Code:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <script>
         setTimeout(function () {
             var r = document.documentElement;
@@ -99,7 +100,6 @@
     @include('portfolio.navbar')
 
     <main class="relative z-10">
-        {{-- HOME: foto muncul dari bawah, nama ditulis huruf per huruf, tombol TINJAU --}}
         @include('portfolio.home')
         @include('portfolio.about')
         @include('portfolio.skills')
