@@ -118,5 +118,29 @@
 
     {{-- Jejak kode pada kursor + posisi tombol di HP --}}
     @include('portfolio.efek-kursor')
+
+    {{-- Gaya tombol Buka website --}}
+    @include('portfolio.tombol-web')
+
+    {{-- Gaya tab Skill --}}
+    @include('portfolio.tombol-skill')
+
+    {{-- Halangi inspeksi di website online (di laptop sendiri tetap bisa) --}}
+    <script>
+        (function () {
+            if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') return;
+
+            document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+            document.addEventListener('keydown', function (e) {
+                var k = (e.key || '').toLowerCase();
+                var ctrl = e.ctrlKey || e.metaKey;
+                if (k === 'f12' ||
+                    (ctrl && (e.shiftKey || e.altKey) && ['i', 'j', 'c'].indexOf(k) > -1) ||
+                    (ctrl && k === 'u')) {
+                    e.preventDefault();
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

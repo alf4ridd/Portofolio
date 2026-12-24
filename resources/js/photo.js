@@ -1,11 +1,13 @@
 /*
  * photo.js: foto profil di kotak "AF" (section ABOUT) dengan efek putar balik 3D.
  * Foto dibaca dari resources/images/. Nama yang mengandung "bw", "filter", "gray" atau "hitam"
- * jadi sisi FILTER, sisanya sisi ASLI. Pakai import.meta.glob, jadi foto hilang tidak mematikan JS lain.
+ * jadi sisi FILTER, sisanya sisi ASLI. Sisi MERAH dibuat otomatis dari foto ASLI
+ * (latar biru diganti merah), jadi tidak perlu file foto tambahan.
  */
-const DEFAULT_FILTER = false;   // true = halaman dibuka di sisi berfilter
+const DEFAULT_MODE = 'orig';    // 'orig', 'filter', atau 'merah'
 const POSITION = '50% 22%';     // posisi wajah di kotak
 const DURATION = 950;           // lama putaran (ms)
+const MERAH = [205, 22, 32];    // warna latar merah (R, G, B)
 
 const found = import.meta.glob('../images/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', {
     eager: true, query: '?url', import: 'default',
@@ -25,11 +27,48 @@ const css = `
 .pf-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.55),transparent 35%)}
 .pf-flash{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;opacity:0;
   box-shadow:inset 0 0 40px 6px rgba(0,255,65,.7);background:linear-gradient(100deg,transparent 35%,rgba(0,255,65,.25) 50%,transparent 65%)}
-.pf-ctrl{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;border:1px solid rgba(0,255,65,.55);background:rgba(0,0,0,.7);backdrop-filter:blur(4px);font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.12em;z-index:3}
-.pf-ctrl button{all:unset;cursor:pointer;padding:8px 12px;color:#7dffa0;transition:background .2s,color .2s}
-.pf-ctrl button[aria-pressed="true"]{background:#00ff41;color:#001a07}
-.pf-ctrl button:focus-visible{outline:2px solid #00ff41;outline-offset:2px}
+.pf-ctrl{--n:3;--i:0;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(var(--n),76px);padding:4px;border-radius:999px;background:rgba(14,16,15,.82);border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 22px rgba(0,0,0,.4);backdrop-filter:blur(8px);font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.08em;z-index:3}
+.pf-ctrl::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:76px;border-radius:999px;background:#f4efe3;box-shadow:0 2px 6px rgba(0,0,0,.35);transform:translateX(calc(var(--i) * 100%));transition:transform .38s cubic-bezier(.34,1.3,.5,1),background-color .3s}
+.pf-ctrl[data-aktif="merah"]::before{background:#c81e27}
+.pf-ctrl button{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:center;min-height:32px;cursor:pointer;border-radius:999px;color:rgba(255,255,255,.7);transition:color .25s,transform .15s}
+.pf-ctrl button:hover{color:#fff}
+.pf-ctrl button:active{transform:scale(.94)}
+.pf-ctrl button[aria-pressed="true"]{color:#111}
+.pf-ctrl button[data-m="merah"][aria-pressed="true"]{color:#fff}
+.pf-ctrl button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+@media (max-width:360px){.pf-ctrl{grid-template-columns:repeat(var(--n),68px)}.pf-ctrl::before{width:68px}}
+@media (prefers-reduced-motion:reduce){.pf-ctrl::before{transition:none}}
 `;
+
+/* Ganti piksel biru dengan merah; wajah, rambut, dan kemeja tidak berubah */
+function buatMerah(src) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';   // perlu saat npm run dev (beda port)
+        img.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth;
+            c.height = img.naturalHeight;
+            const g = c.getContext('2d');
+            g.drawImage(img, 0, 0);
+            const data = g.getImageData(0, 0, c.width, c.height);
+            const d = data.data;
+            for (let i = 0; i < d.length; i += 4) {
+                const r = d[i], h = d[i + 1], b = d[i + 2];
+                const k = Math.max(0, Math.min(1, (b - Math.max(r, h) - 15) / 50));
+                if (!k) continue;
+                const t = Math.min(1.15, b / 210);   // terang-gelap latar dipertahankan
+                d[i] = r + (MERAH[0] * t - r) * k;
+                d[i + 1] = h + (MERAH[1] * t - h) * k;
+                d[i + 2] = b + (MERAH[2] * t - b) * k;
+            }
+            g.putImageData(data, 0, 0);
+            resolve(c.toDataURL('image/jpeg', .92));
+        };
+        img.onerror = reject;
+        img.src = src + (src.includes('?') ? '&' : '?') + 'merah';
+    });
+}
 
 function findBox() {
     const about = document.getElementById('about');
@@ -66,44 +105,66 @@ function init() {
     wrap.innerHTML = `
         <div class="pf-stage">
             <div class="pf-face pf-front"><img src="${color}" alt="Alfarid Fefrian" draggable="false"></div>
-            <div class="pf-face pf-back"><img src="${filtered}" alt="Alfarid Fefrian (filter)" draggable="false"></div>
+            <div class="pf-face pf-back"><img src="${filtered}" alt="Alfarid Fefrian" draggable="false"></div>
         </div>
         <i class="pf-flash" aria-hidden="true"></i>
         <div class="pf-ctrl" role="group" aria-label="Pilihan foto">
             <button type="button" data-m="orig" aria-pressed="true">${en ? 'ORIGINAL' : 'ASLI'}</button>
             <button type="button" data-m="filter" aria-pressed="false">FILTER</button>
+            <button type="button" data-m="merah" aria-pressed="false">${en ? 'RED' : 'MERAH'}</button>
         </div>`;
     box.appendChild(wrap);
 
     const stage = wrap.querySelector('.pf-stage');
     const flash = wrap.querySelector('.pf-flash');
+    const faces = [...wrap.querySelectorAll('.pf-face img')];
     const btns = [...wrap.querySelectorAll('.pf-ctrl button')];
-    let on = false, anim = null;
+    const src = { orig: color, filter: filtered, merah: null };
+    const urutan = ['orig', 'filter', 'merah'];
+    let mode = 'orig', angle = 0, anim = null;
 
-    const set = (v, instant = false) => {
-        if (v === on && !instant) return;
-        const from = on ? 180 : 0, to = v ? 180 : 0;
-        on = v;
-        btns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.m === 'filter') === on)));
-        try { localStorage.setItem('af-photo', on ? 'filter' : 'orig'); } catch {}
+    const set = (m, instant = false) => {
+        if (m === mode || !src[m]) return;
+        mode = m;
+        btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+        const ctrl = btns[0].parentElement;
+        ctrl.style.setProperty('--i', urutan.indexOf(m));
+        ctrl.dataset.aktif = m;
+        try { localStorage.setItem('af-photo', m); } catch {}
+
+        // foto baru dipasang di sisi belakang, lalu kotak diputar setengah lingkaran
+        const from = angle;
+        angle += 180;
+        faces[(angle / 180) % 2].src = src[m];
         anim?.cancel();
-        stage.style.transform = `rotateY(${to}deg)`;
+        stage.style.transform = `rotateY(${angle}deg)`;
         if (instant || reduce || !stage.animate) return;
-        const dir = to > from ? 1 : -1;
         anim = stage.animate([
             { transform: `rotateY(${from}deg) scale(1)` },
-            { transform: `rotateY(${from + dir * 90}deg) scale(1.08)`, offset: .5 },
-            { transform: `rotateY(${to}deg) scale(1)` },
+            { transform: `rotateY(${from + 90}deg) scale(1.08)`, offset: .5 },
+            { transform: `rotateY(${angle}deg) scale(1)` },
         ], { duration: DURATION, easing: 'cubic-bezier(.6,0,.25,1)' });
         flash.animate([{ opacity: 0 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: DURATION });
     };
 
-    btns.forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); set(b.dataset.m === 'filter'); }));
-    stage.addEventListener('click', () => set(!on));
+    btns.forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); set(b.dataset.m); }));
+    stage.addEventListener('click', () => {
+        let i = urutan.indexOf(mode);
+        do { i = (i + 1) % urutan.length; } while (!src[urutan[i]]);
+        set(urutan[i]);
+    });
 
-    let saved = DEFAULT_FILTER;
-    try { const s = localStorage.getItem('af-photo'); if (s) saved = s === 'filter'; } catch {}
-    if (saved) set(true, true);
+    let saved = DEFAULT_MODE;
+    try { saved = localStorage.getItem('af-photo') || saved; } catch {}
+    if (saved !== 'merah') set(saved, true);
+
+    buatMerah(color)
+        .then((url) => { src.merah = url; if (saved === 'merah') set('merah', true); })
+        .catch(() => {
+            console.warn('[foto] Foto merah gagal dibuat.');
+            btns[2].style.display = 'none';
+            btns[2].parentElement.style.setProperty('--n', 2);
+        });
 
     // Tilt 3D halus mengikuti kursor (hanya mouse)
     if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
