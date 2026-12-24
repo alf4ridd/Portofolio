@@ -8,13 +8,13 @@
 @endphp
 
 <section id="home" class="hm" aria-label="Beranda">
-    <h1 class="sr-only">{{ $p['name'] ?? 'Alfarid Fefrian' }} — Web Fullstack Developer</h1>
+    <h1 class="sr-only">{{ $p['name'] ?? 'Alfarid Fefrian' }} — Web Developer Laravel</h1>
 
     <div class="hm-vig" aria-hidden="true"></div>
 
     <div class="hm-scene" id="hm-scene">
         <div class="hm-zoom">
-            {{-- Cahaya di belakang orang (menyala setelah nama selesai ditulis) --}}
+            {{-- Cahaya di belakang orang --}}
             <div class="hm-back" aria-hidden="true"></div>
 
             {{-- Tulisan nama (di belakang foto) --}}
@@ -27,7 +27,7 @@
                 </div>
             </div>
 
-            {{-- Foto orang (di depan tulisan), muncul dari bawah --}}
+            {{-- Foto orang (di depan tulisan) --}}
             <div class="hm-pclip">
                 <div class="hm-par hm-par-p">
                     <div class="hm-person" id="hm-person">
@@ -42,7 +42,10 @@
 
         <div class="hm-credit" id="hm-credit" aria-hidden="true">
             <i class="hm-cl hm-cl-l"></i>
-            <span>Presented By: <b>alf4ridd</b></span>
+            <span style="position:relative">
+                Presented By: <b>alf4ridd</b>
+                <small style="position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:4px; white-space:nowrap; font-size:.75em; letter-spacing:.18em; text-transform:uppercase; color:#fff; text-shadow:0 1px 6px #000;">Web Developer · Laravel</small>
+            </span>
             <i class="hm-cl hm-cl-r"></i>
         </div>
 
@@ -56,8 +59,7 @@
         </button>
     </div>
 
-    {{-- Transisi klik TINJAU: panel menutup layar + "pemindaian" palsu dengan error buatan, lalu terbuka ke ABOUT.
-         Dipindah ke <body> oleh home.js supaya menutup seluruh layar. --}}
+    {{-- Transisi klik TINJAU. Dipindah ke <body> oleh home.js supaya menutup seluruh layar. --}}
     <div class="hm-shutter" id="hm-shutter" aria-hidden="true">
         @for ($k = 0; $k < 7; $k++)<i style="--k:{{ $k }}"></i>@endfor
         <div class="hm-sc">
