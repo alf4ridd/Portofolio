@@ -80,6 +80,14 @@
 
         <div class="hx-menu-div" aria-hidden="true"></div>
 
+        {{-- Unduh CV. File: public/assets/cv-alfarid.pdf --}}
+        <a class="af-cv" href="{{ asset('assets/cv-alfarid.pdf') }}" download="CV Alfarid Fefrian.pdf">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+            <span><b class="af-cv-judul">UNDUH CV</b><small>PDF · 1 halaman</small></span>
+        </a>
+
+        <div class="hx-menu-div" aria-hidden="true"></div>
+
         {{-- Status sistem --}}
         <div class="hx-menu-status">
             <div class="hx-menu-status-t"><i></i>SYSTEM ONLINE</div>
@@ -88,3 +96,114 @@
         </div>
     </div>
 </header>
+
+<style>
+    /* Logo AF disembunyikan. Tempatnya tetap ada supaya menu tidak bergeser */
+    .hx-brand, .hx-menu-logo { visibility: hidden !important; pointer-events: none; }
+</style>
+
+<style>
+    /* ===== Tombol bahasa ID / EN: kapsul gelap dengan penanda meluncur ===== */
+    .af-lang {
+        position: relative !important; display: inline-grid !important; grid-template-columns: 44px 44px !important;
+        gap: 0 !important; padding: 3px !important; overflow: hidden; isolation: isolate;
+        border: 1px solid rgba(255,255,255,.16) !important; border-radius: 99px !important;
+        background: rgba(255,255,255,.06) !important; box-shadow: none !important; clip-path: none !important;
+    }
+    .af-lang::before {
+        content: ""; position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 3px; width: 44px;
+        border-radius: 99px; background: #f4efe6; box-shadow: 0 2px 10px rgba(0,0,0,.35);
+        transition: transform .38s cubic-bezier(.3,1.25,.5,1);
+    }
+    .af-lang[data-aktif="1"]::before { transform: translateX(44px); }
+    .af-lang > .af-lang-opt {
+        width: 44px !important; min-width: 0 !important; height: 30px !important; margin: 0 !important; padding: 0 !important;
+        display: grid !important; place-items: center; cursor: pointer;
+        border: 0 !important; border-radius: 99px !important; background: transparent !important;
+        box-shadow: none !important; text-shadow: none !important; clip-path: none !important;
+        font: 700 12px/1 "JetBrains Mono", monospace !important; letter-spacing: .08em !important;
+        color: rgba(255,255,255,.6) !important; transition: color .25s !important;
+    }
+    .af-lang > .af-lang-opt:hover { color: #fff !important; }
+    .af-lang > .af-lang-opt.af-on { color: #14100e !important; }
+    .af-lang > .af-lang-opt:focus-visible { outline: 2px solid #f4efe6; outline-offset: -2px; }
+    @media (prefers-reduced-motion: reduce) { .af-lang::before { transition: none; } }
+</style>
+
+<script>
+    /* Hanya mengubah tampilan. Fungsi ganti bahasa yang lama tetap dipakai */
+    (function () {
+        function pasang() {
+            var semua = [].slice.call(document.querySelectorAll('body button, body a, body span, body label'));
+            function cari(teks) {
+                return semua.filter(function (el) { return el.textContent.trim().toUpperCase() === teks; });
+            }
+            var id, en;
+            cari('ID').some(function (a) {
+                return cari('EN').some(function (b) {
+                    if (a.parentElement !== b.parentElement) return false;
+                    id = a; en = b; return true;
+                });
+            });
+            if (!id) return false;
+
+            var box = id.parentElement, opsi = [id, en];
+
+            function warna(el) {                /* seberapa pekat latar asli tombol */
+                var m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+                return m ? (m.length > 3 ? +m[3] : 1) : 0;
+            }
+            function tandai(n) {
+                box.setAttribute('data-aktif', n);
+                opsi.forEach(function (el, i) { el.classList.toggle('af-on', i === n); });
+            }
+            /* baca pilihan aktif dari gaya asli, sesaat tanpa gaya baru */
+            function baca(cadangan) {
+                box.classList.remove('af-lang');
+                opsi.forEach(function (el) { el.classList.remove('af-lang-opt', 'af-on'); el.style.transition = 'none'; });
+                var a = warna(id), b = warna(en);
+                box.classList.add('af-lang');
+                opsi.forEach(function (el) { el.classList.add('af-lang-opt'); el.style.transition = ''; });
+                tandai(a === b ? cadangan : (b > a ? 1 : 0));
+            }
+
+            var awal = (document.documentElement.lang || '').indexOf('en') === 0 ? 1 : 0;
+            baca(awal);
+            opsi.forEach(function (el, i) {
+                el.addEventListener('click', function () { setTimeout(function () { baca(i); }, 30); });
+            });
+            return true;
+        }
+
+        addEventListener('load', function () {
+            if (pasang()) return;
+            var pantau = new MutationObserver(function () { if (pasang()) pantau.disconnect(); });
+            pantau.observe(document.body, { childList: true, subtree: true });
+        });
+    })();
+</script>
+
+<style>
+    /* ===== Tombol unduh CV di sidebar ===== */
+    .af-cv {
+        display: flex; flex-shrink: 0; align-items: center; gap: 14px; margin: 4px 0; padding: 12px 16px;
+        border-radius: 14px; background: #f4efe6; color: #14100e !important; text-decoration: none;
+        font-family: "JetBrains Mono", monospace; transition: transform .2s;
+    }
+    .af-cv:hover { transform: translateY(-2px); }
+    .af-cv:active { transform: scale(.97); }
+    .af-cv:focus-visible { outline: 3px solid #f4efe6; outline-offset: 3px; }
+    .af-cv span { display: grid; gap: 2px; text-align: left; line-height: 1.2; }
+    .af-cv b { font-size: 14px; letter-spacing: .08em; }
+    .af-cv small { font-size: 11px; opacity: .65; }
+</style>
+
+<script>
+    /* Teks tombol CV ikut pilihan bahasa ID / EN */
+    document.addEventListener('click', function (e) {
+        var el = e.target.closest && e.target.closest('button, a, span, label');
+        var pilih = el && el.textContent.trim().toUpperCase();
+        if (pilih !== 'ID' && pilih !== 'EN') return;
+        document.querySelector('.af-cv-judul').textContent = pilih === 'EN' ? 'DOWNLOAD CV' : 'UNDUH CV';
+    });
+</script>

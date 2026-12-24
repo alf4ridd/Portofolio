@@ -18,15 +18,15 @@ function koran(hm) {
   const g = cv.getContext('2d');
   const lite = document.documentElement.classList.contains('pj-lite');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let hemat = lite && ((navigator.deviceMemory || 4) <= 2 || (navigator.hardwareConcurrency || 8) <= 4);
   const rnd = (a, b) => a + Math.random() * (b - a);
   const SW = 240, SH = 320;
 
-  /* lembaran koran tahun 90-an (nama dan berita rekaan), digambar sekali lalu dipakai berulang */
+  /* lembaran koran (nama dan berita rekaan), digambar sekali lalu dipakai berulang */
   const NEWS = [
-    ['WARNET MULAI MENJAMUR', 'Anak muda rela antre demi mencoba internet. Tarif per jam dibayar dari uang jajan. Pemilik warung menambah komputer baru karena pengunjung terus berdatangan sejak pagi hingga larut malam.'],
-    ['PAGER JADI GAYA BARU', 'Bunyi bip di pinggang kini akrab terdengar di kantor dan kampus. Pengguna bergegas mencari telepon umum untuk membalas pesan. Penjual kartu koin ikut kebanjiran pembeli.'],
-    ['KASET BARU LARIS MANIS', 'Toko musik dipadati pembeli sejak pintu dibuka. Lagu andalan diputar berulang kali di radio. Banyak remaja merekam sendiri dan memutar pita dengan pensil saat kusut.'],
-    ['FINAL SERU DI GOR KOTA', 'Penonton memenuhi tribun hingga ke tangga. Tim tuan rumah bangkit pada babak penentuan dan disambut sorak panjang. Panitia berjanji menambah kursi musim depan.'],
+    ['MISTERI TENGAH MALAM', 'Warga dikejutkan kabar pembunuhan di ujung gang. Polisi memasang garis kuning dan meminta keterangan saksi. Pelaku belum diketahui. Penyelidikan masih berlanjut hingga pagi.'],
+    ['PELAKU MASIH BURON', 'Tim penyidik menelusuri jejak yang tertinggal di lokasi. Sebuah topi hitam ditemukan tidak jauh dari sana. Warga diminta tetap waspada dan segera melapor.'],
+    ['SAKSI KUNCI HILANG', 'Seorang saksi yang dicari polisi mendadak tidak bisa dihubungi. Lampu rumahnya padam sejak semalam. Tetangga mengaku mendengar langkah kaki menjauh.'],
   ];
   const page = (blur, shade, n) => {
     const c = document.createElement('canvas');
@@ -41,8 +41,8 @@ function koran(hm) {
     const serif = '"Times New Roman", Georgia, serif';
     p.fillStyle = ink;
     p.textAlign = 'center';
-    p.font = `900 30px ${serif}`;
-    p.fillText('KABAR SENJA', SW / 2, 34, SW - 24);
+    p.font = `900 26px ${serif}`;
+    p.fillText('BERITA PEMBUNUHAN', SW / 2, 34, SW - 24);
     p.fillRect(10, 40, SW - 20, 1);
     p.font = `8px ${serif}`;
     p.fillText('Senin, 12 Mei 1997  |  Terbit 16 Halaman  |  Rp 700', SW / 2, 50);
@@ -53,27 +53,52 @@ function koran(hm) {
     p.fillText(title, SW / 2, 77, SW - 24);
     p.fillRect(10, 85, SW - 20, 1);
 
-    /* foto hitam putih berbintik */
+    /* gambar misteri, beda di tiap lembar, tanpa adegan berdarah */
     p.textAlign = 'left';
-    p.fillStyle = '#8d8672';
-    p.fillRect(88, 93, 140, 82);
-    p.fillStyle = ink;
-    for (let y = 96; y < 174; y += 4) {
-      for (let x = 91; x < 227; x += 4) {
-        const r = 0.4 + 1.5 * Math.abs(Math.sin(x * 0.045 + n) * Math.cos(y * 0.07));
-        p.fillRect(x, y, r, r);
-      }
+    p.save();
+    p.beginPath(); p.rect(12, 92, SW - 24, 92); p.clip();
+    p.fillStyle = '#4a453a';
+    p.fillRect(12, 92, SW - 24, 92);
+    p.fillStyle = '#e6dcc0';
+    p.beginPath(); p.arc(188, 116, 15, 0, 6.29); p.fill();
+    p.fillStyle = p.strokeStyle = '#0c0a08';
+    if (n % 3 === 0) {          /* sosok bertopi */
+      p.beginPath(); p.arc(96, 130, 14, 0, 6.29); p.fill();
+      p.fillRect(72, 118, 48, 5); p.fillRect(83, 103, 26, 17);
+      p.beginPath(); p.moveTo(66, 184); p.lineTo(78, 146); p.lineTo(114, 146); p.lineTo(128, 184); p.fill();
+    } else if (n % 3 === 1) {   /* kaca pembesar dan jejak kaki */
+      p.lineWidth = 7;
+      p.beginPath(); p.arc(92, 128, 24, 0, 6.29); p.stroke();
+      p.beginPath(); p.moveTo(109, 146); p.lineTo(134, 172); p.stroke();
+      [[150, 168], [170, 152], [190, 166], [208, 150]].forEach(([x, y]) => {
+        p.beginPath(); p.ellipse(x, y, 5, 9, 0.5, 0, 6.29); p.fill();
+      });
+    } else {                    /* gang gelap dengan lampu jalan */
+      p.fillRect(12, 92, 52, 92); p.fillRect(150, 134, 78, 50);
+      p.fillRect(98, 108, 4, 76); p.fillRect(92, 104, 16, 6);
+      p.fillStyle = 'rgba(255,238,170,.35)';
+      p.beginPath(); p.moveTo(100, 110); p.lineTo(72, 184); p.lineTo(132, 184); p.fill();
     }
+    p.fillStyle = '#e0ae10';    /* garis polisi */
+    p.translate(SW / 2, 170); p.rotate(-0.08);
+    p.fillRect(-130, -8, 260, 15);
+    p.fillStyle = '#000';
+    p.textAlign = 'center';
+    p.font = `900 10px ${serif}`;
+    p.fillText('GARIS POLISI  •  DILARANG MELINTAS', 0, 3);
+    p.restore();
 
-    /* tiga kolom berita */
+    /* dua kolom berita, huruf diperbesar supaya terbaca */
+    p.textAlign = 'left';
+    p.fillStyle = ink;
     const words = `${body} ${NEWS[(n + 1) % NEWS.length][1]} ${NEWS[(n + 2) % NEWS.length][1]}`.split(' ');
     let w = 0;
-    p.font = `7.5px ${serif}`;
-    [[12, 93], [88, 186], [164, 186]].forEach(([x, top]) => {
-      for (let y = top + 6; y < SH - 8; y += 8.5) {
+    p.font = `11px ${serif}`;
+    [12, 124].forEach((x) => {
+      for (let y = 198; y < SH - 6; y += 12.5) {
         let line = words[w++ % words.length];
-        while (p.measureText(`${line} ${words[w % words.length]}`).width < 64) line += ` ${words[w++ % words.length]}`;
-        p.fillText(line, x, y, 64);
+        while (p.measureText(`${line} ${words[w % words.length]}`).width < 104) line += ` ${words[w++ % words.length]}`;
+        p.fillText(line, x, y, 104);
       }
     });
     p.globalAlpha = shade;                                /* lapisan jauh lebih gelap */
@@ -84,9 +109,9 @@ function koran(hm) {
 
   /* tiga kedalaman: jauh, tengah, dekat */
   const layers = [
-    { n: 14, w: [38, 62],   v: [28, 45],  sprite: page(2, 0.55, 0) },
-    { n: 8,  w: [70, 105],  v: [50, 75],  sprite: page(0, 0.25, 1) },
-    { n: 3,  w: [130, 180], v: [85, 115], sprite: page(1.5, 0.12, 2) },
+    { n: 10, w: [45, 70],   v: [20, 30], sprite: page(2, 0.55, 0) },
+    { n: 5,  w: [110, 140], v: [32, 44], sprite: page(0, 0.12, 1) },
+    { n: 3,  w: [190, 230], v: [46, 60], sprite: page(0, 0, 2) },
   ];
 
   let W = 0, H = 0, k = 1, sheets = [];
@@ -96,7 +121,7 @@ function koran(hm) {
       l, w, h: w * SH / SW,
       x: rnd(0, W), y: anywhere ? rnd(-w, H) : -w * 1.6 - rnd(0, H * 0.3),
       v: rnd(...l.v) * k, sway: rnd(18, 55) * k, ph: rnd(0, 6.28),
-      sp: rnd(0.45, 0.9), tilt: rnd(-0.6, 0.6), spin: rnd(-0.18, 0.18),
+      sp: rnd(0.3, 0.55), tilt: rnd(-0.6, 0.6),
     };
   };
 
@@ -110,6 +135,7 @@ function koran(hm) {
     k = Math.min(1.15, Math.max(0.65, W / 1200));
     const many = Math.max(0.55, Math.min(1, W / 1100)) * (lite ? 0.6 : 1);
     sheets = layers.flatMap((l) => Array.from({ length: Math.round(l.n * many) }, () => spawn(l, true)));
+    if (hemat) sheets = sheets.filter((s, i) => i % 3 !== 0);
     draw(0);
   };
 
@@ -118,29 +144,42 @@ function koran(hm) {
     t += dt;
     g.clearRect(0, 0, W, H);
     sheets.forEach((s, i) => {
-      s.y += s.v * dt * (0.8 + 0.3 * Math.abs(Math.sin(t * s.sp + s.ph)));
+      s.y += s.v * dt;
       if (s.y - s.h > H) { sheets[i] = spawn(s.l, false); return; }
       const a = t * s.sp + s.ph;
-      const flip = 0.3 + 0.7 * Math.abs(Math.cos(a * 0.8));    /* kertas membalik */
+      const flip = 0.72 + 0.28 * Math.cos(a * 0.9);    /* kertas membalik */
       g.save();
       g.translate(s.x + Math.sin(a) * s.sway, s.y);
-      g.rotate(s.tilt + s.spin * t + Math.sin(a) * 0.35);
+      g.rotate(s.tilt * 0.4 + Math.sin(a) * 0.15);   /* tidak pernah terbalik */
       g.scale(1, flip);
-      /* digambar per irisan supaya kertas tampak melengkung */
-      const n = lite ? 4 : 8, src = s.l.sprite, sw = src.width / n, dw = s.w / n;
+      /* lengkungan kertas: tiap irisan dimiringkan supaya tepinya menyambung mulus */
+      const n = lite ? (hemat ? 1 : 4) : 14, src = s.l.sprite, sw = src.width / n, dw = s.w / n;
+      const bend = (j) => Math.sin(a * 1.3 + j / n * 3.2) * s.h * 0.045;
       for (let j = 0; j < n; j++) {
-        const bend = Math.sin(a * 1.6 + j * 0.55) * s.h * 0.05;
-        g.drawImage(src, j * sw, 0, sw, src.height, -s.w / 2 + j * dw, -s.h / 2 + bend, dw + 0.8, s.h);
+        const b0 = bend(j);
+        g.save();
+        g.transform(1, (bend(j + 1) - b0) / dw, 0, 1, -s.w / 2 + j * dw, b0);
+        g.drawImage(src, j * sw, 0, sw, src.height, 0, -s.h / 2, dw + 0.5, s.h);
+        g.restore();
       }
       g.restore();
     });
   }
 
-  let raf = 0, last = 0, onScreen = true;
+  /* HP digambar 30 kali per detik. Kalau tetap berat, jumlah koran dikurangi otomatis. */
+  let raf = 0, last = 0, onScreen = true, lambat = 0;
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
-    draw(Math.min(0.05, (now - last) / 1000 || 0));
+    const jarak = now - last;
+    if (lite && jarak < 31) return;
+    draw(Math.min(0.1, jarak / 1000 || 0));
     last = now;
+    lambat = jarak > 55 ? lambat + 1 : Math.max(0, lambat - 1);
+    if (lambat > 20 && !hemat) {
+      hemat = true;
+      lambat = 0;
+      sheets = sheets.filter((s, i) => i % 3 !== 0);
+    }
   };
   const sync = () => {
     cancelAnimationFrame(raf);

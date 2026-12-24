@@ -72,7 +72,6 @@
         }
 
         /* Mode ringan */
-        html.lite video { display: none !important; }
         html.lite * { backdrop-filter: none !important; }
     </style>
     <script>
@@ -92,6 +91,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
+    {{-- Toggle mode terang / gelap --}}
+    @include('portfolio.theme-toggle')
+
     {{-- Background & lapisan efek --}}
     @include('portfolio.background-video')
     @include('portfolio.fx-layers')
@@ -109,18 +111,9 @@
 
     @include('portfolio.footer')
 
-    {{-- Mode ringan: hentikan unduhan video latar --}}
-    <script>
-        if (document.documentElement.classList.contains('lite')) {
-            document.querySelectorAll('video').forEach(function (v) {
-                v.pause();
-                v.removeAttribute('autoplay');
-                v.removeAttribute('src');
-                v.querySelectorAll('source').forEach(function (s) { s.remove(); });
-                v.load();
-            });
-        }
-    </script>
     <script src="/pwa-register.js" defer></script>
+
+    {{-- Zoom saat tombol TINJAU ditekan --}}
+    @include('portfolio.tinjau-zoom')
 </body>
 </html>

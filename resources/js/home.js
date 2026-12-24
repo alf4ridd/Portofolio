@@ -304,13 +304,14 @@ function init() {
     });
   }, { threshold: [0, 0.2] }).observe(hm);
 
-  /* ---------- hover zoom ---------- */
-  cta.addEventListener('pointerenter', (e) => {
-    if (e.pointerType === 'mouse' || mqFine.matches) scene.classList.add('is-zoom');
-  });
-  cta.addEventListener('pointerleave', () => scene.classList.remove('is-zoom'));
-  cta.addEventListener('focus', () => { if (cta.matches(':focus-visible')) scene.classList.add('is-zoom'); });
-  cta.addEventListener('blur', () => scene.classList.remove('is-zoom'));
+  /* ---------- hover: HANYA tombol yang membesar, foto dan nama diam ---------- */
+  const besar = (on) => {
+    if (cta.animate) cta.animate({ scale: on ? '1.1' : '1' }, { duration: 250, easing: 'ease-out', fill: 'forwards' });
+  };
+  cta.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') besar(true); });
+  cta.addEventListener('pointerleave', () => besar(false));
+  cta.addEventListener('focus', () => { if (cta.matches(':focus-visible')) besar(true); });
+  cta.addEventListener('blur', () => besar(false));
 
   /* ---------- paralaks kursor (hanya mouse, bukan mode ringan) ---------- */
   let tx = 0, ty = 0, px = 0, py = 0, raf = 0;
@@ -325,6 +326,7 @@ function init() {
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
   hm.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || !mqFine.matches || mqReduce.matches || isLite() || !visible) return;
+    if (e.target.closest('#hm-cta')) { tx = px; ty = py; return; }   /* diam saat di atas tombol */
     const r = hm.getBoundingClientRect();
     tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
     ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
@@ -565,7 +567,6 @@ function init() {
     scT.textContent = '';
     scS.textContent = '';
 
-    hm.classList.add('is-leaving', 'is-glitch');           /* zoom-in tajam + gangguan layar */
     shutter.classList.add('is-on');
     void shutter.offsetWidth;
     at(120, () => shutter.classList.add('is-in'));         /* panel menutup layar */
