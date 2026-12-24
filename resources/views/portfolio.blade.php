@@ -2,6 +2,17 @@
 <html lang="id" class="no-js" data-theme="red">
 <head>
     <meta charset="UTF-8">
+
+    {{-- Mode ringan: otomatis untuk HP lemah, atau paksa dengan ?lite=1 --}}
+    <script>
+        (function () {
+            var c = navigator.connection || {};
+            var lemah = (navigator.deviceMemory || 8) <= 3 || c.saveData ||
+                /2g|3g/.test(c.effectiveType || '') || location.search.indexOf('lite=1') > -1;
+            if (lemah) document.documentElement.classList.add('lite', 'boot-timeout');
+        })();
+    </script>
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="Portfolio {{ $p['name'] }} — Web Developer, siswa SMKN 4 Payakumbuh.">
@@ -38,8 +49,7 @@
         })();
     </script>
 
-    {{-- Layar penutup: menutup halaman sampai landing siap (home.js menambahkan class hm-land).
-         Tanpa intro, halaman tanpa gaya akan sempat terlihat selama JS masih diunduh. --}}
+    {{-- Layar penutup: menutup halaman sampai landing siap (home.js menambahkan class hm-land) --}}
     <style id="boot-cover">
         html:not(.hm-land):not(.hm-entered):not(.boot-timeout) { overflow: hidden; }
         html:not(.hm-land):not(.hm-entered):not(.boot-timeout) body::before {
@@ -59,10 +69,14 @@
         @media (prefers-reduced-motion: reduce) {
             html:not(.hm-land):not(.hm-entered):not(.boot-timeout) body::after { animation: none; }
         }
+
+        /* Mode ringan */
+        html.lite video { display: none !important; }
+        html.lite * { backdrop-filter: none !important; }
     </style>
     <script>
-        /* Pengaman: kalau landing belum siap setelah 12 detik, buka penutup supaya halaman tidak terkunci hitam */
-        setTimeout(function () { document.documentElement.classList.add('boot-timeout'); }, 12000);
+        /* Pengaman: buka penutup paling lama setelah 4 detik */
+        setTimeout(function () { document.documentElement.classList.add('boot-timeout'); }, 4000);
     </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,6 +108,19 @@
     </main>
 
     @include('portfolio.footer')
+
+    {{-- Mode ringan: hentikan unduhan video latar --}}
+    <script>
+        if (document.documentElement.classList.contains('lite')) {
+            document.querySelectorAll('video').forEach(function (v) {
+                v.pause();
+                v.removeAttribute('autoplay');
+                v.removeAttribute('src');
+                v.querySelectorAll('source').forEach(function (s) { s.remove(); });
+                v.load();
+            });
+        }
+    </script>
     <script src="/pwa-register.js" defer></script>
 </body>
 </html>
